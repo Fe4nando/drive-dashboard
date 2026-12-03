@@ -584,10 +584,10 @@ function bulkHtml(n){
     <button class="btn" data-act="bulk-restore">Restore</button>
     <button class="btn danger" data-act="bulk-purge">Delete forever</button>
     <button class="btn" data-act="bulk-clear">Clear</button></div>`;
-  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${hasFolders ? ' · folders are skipped when copying' : ''}</strong>
+  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${hasFolders ? ' · folders are skipped when moving or copying' : ''}</strong>
     <button class="btn" data-act="bulk-move" ${mineOnly ? '' : 'disabled title="You can only move files you own"'}>Move to account</button>
     <button class="btn" data-act="bulk-copy">Copy to account</button>
-    <button class="btn" data-act="bulk-download">Download</button>
+    <button class="btn" data-act="bulk-download">${n > 1 || hasFolders ? 'Download ZIP' : 'Download'}</button>
     <button class="btn danger" data-act="bulk-trash" ${mineOnly ? '' : 'disabled title="You can only trash files you own"'}>Move to trash</button>
     <button class="btn" data-act="bulk-clear">Clear</button></div>`;
 }
@@ -620,6 +620,71 @@ function renderSide(){
 }
 function renderAll(){ renderRail(); renderMain(); renderSide(); }
 
+/* ---------- ZIP downloads ---------- */
+// Drive has no "download as ZIP" API, so the ZIP is built in the browser: list the folder tree, download each file, pack it with JSZip.
+let jszipLoading = null;
+function loadJSZip(){
+  if (window.JSZip) return Promise.resolve();
+  return jszipLoading ||= new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload = res; sc.onerror = () => { jszipLoading = null; rej(new Error('Could not load the ZIP library. Check your connection.')); };
+    document.head.appendChild(sc);
+  });
+}
+async function listChildren(email, folderId){
+  const out = []; let pageToken = null;
+  do{
+    const p = new URLSearchParams({q:`'${folderId}' in parents and trashed=false`, fields:'nextPageToken,files(id,name,mimeType,size)', pageSize:'1000'});
+    if (pageToken) p.set('pageToken', pageToken);
+    const r = await (await fetchChecked(`${API}/files?${p}`, needToken(email))).json();
+    out.push(...r.files.map(f => ({...f, _acc: email}))); pageToken = r.nextPageToken;
+  }while(pageToken);
+  return out;
+}
+async function downloadZip(items, zipName){
+  const tt = toast('Preparing ZIP…', false, 3600000);
+  try{
+    await loadJSZip();
+    const entries = [], skipped = [];
+    const walk = async (f, prefix) => {
+      if (f.mimeType === FOLDER){
+        tt.textContent = `Listing ${prefix}${f.name}/ … ${entries.length} files found`;
+        for (const c of await listChildren(f._acc, f.id)) await walk(c, prefix + f.name.replace(/[\\/:*?"<>|]/g, '_') + '/');
+      }else if (f.mimeType.startsWith('application/vnd.google-apps') && !GOOGLE_EXPORT[f.mimeType]) skipped.push(prefix + f.name);
+      else entries.push({f, dir: prefix});
+    };
+    for (const it of items) await walk(it, '');
+    if (!entries.length){ toast('Nothing to download: the selection has no files that can be downloaded.', true); return; }
+    const total = entries.reduce((n, e) => n + Number(e.f.size || 0), 0);
+    if (total > 1.5 * 1024 ** 3){
+      const ok = await confirmBox('Large ZIP', `This ZIP is about ${fmtBytes(total)}. Your browser has to hold all of it in memory, which can be slow or fail above a few GB. Continue?`, 'Continue');
+      if (!ok) return;
+    }
+    const zip = new JSZip(), used = new Set(); let failed = 0;
+    for (let i = 0; i < entries.length; i++){
+      const {f, dir} = entries[i];
+      tt.textContent = `Downloading ${i + 1} of ${entries.length}: ${f.name}`;
+      try{
+        const {blob, name} = await downloadBlob(f._acc, f);
+        const safe = name.replace(/[\\/:*?"<>|]/g, '_');
+        let path = dir + safe, n = 2;
+        while (used.has(path.toLowerCase())) path = dir + safe.replace(/(\.[^.]*)?$/, ` (${n++})$1`);
+        used.add(path.toLowerCase());
+        zip.file(path, blob);
+      }catch(e){ if (e.message === 'no token') throw e; skipped.push(dir + f.name); failed++; }
+    }
+    const out = await zip.generateAsync({type:'blob', streamFiles:true}, m => { tt.textContent = `Building ZIP… ${Math.round(m.percent)}%`; });
+    const url = URL.createObjectURL(out), a = document.createElement('a');
+    zipName = zipName.replace(/[\\/:*?"<>|]/g, '_');
+    a.href = url; a.download = zipName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(`Downloaded ${zipName} (${entries.length - failed} files)`);
+    if (skipped.length) toast(`${skipped.length} item${skipped.length > 1 ? 's' : ''} left out (Google forms, sites or files that failed): ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ' …' : ''}`, true);
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+  finally{ tt.remove(); }
+}
+
 /* ---------- single-file actions ---------- */
 async function fileMenu(f){
   const others = accounts.filter(a => a.email !== f._acc && tokenFor(a.email));
@@ -630,7 +695,7 @@ async function fileMenu(f){
     {label:'Delete forever', value:'purge', cls:'danger'}];
   else items = [
     {label:'Open in Google Drive', value:'open'},
-    ...(isFolder ? [] : [{label:'Download', value:'download'}]),
+    {label: isFolder ? 'Download as ZIP' : 'Download', value: isFolder ? 'zip' : 'download'},
     ...(own ? [{label:'Rename', value:'rename'}] : []),
     ...(isFolder ? [] : [{label:'Copy to another account', value:'copy', disabled: !others.length}]),
     ...(isFolder || !own ? [] : [{label:'Move to another account', value:'move', disabled: !others.length}]),
@@ -642,6 +707,7 @@ async function fileMenu(f){
   try{
     if (choice === 'open'){ const a = document.createElement('a'); a.href = f.webViewLink || `https://drive.google.com/open?id=${f.id}`; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
     else if (choice === 'download') await runBulk('download', [f]);
+    else if (choice === 'zip') await downloadZip([f], f.name + '.zip');
     else if (choice === 'rename'){
       const name = await promptBox('Rename', 'New name', f.name);
       if (!name || name === f.name) return;
@@ -905,9 +971,10 @@ document.addEventListener('click', async e => {
       case 'bulk-copy': await transfer([...selected.values()], false); break;
       case 'bulk-move': await transfer([...selected.values()], true); break;
       case 'bulk-download': {
-        const files = [...selected.values()].filter(x => x.mimeType !== FOLDER);
-        if (files.length > 1) toast('Your browser may ask to allow multiple downloads.');
-        await runBulk('download', files); break; }
+        const items = [...selected.values()];
+        if (items.length === 1 && items[0].mimeType !== FOLDER) await runBulk('download', items);
+        else await downloadZip(items, items.length === 1 ? items[0].name + '.zip' : `Drive files ${new Date().toLocaleDateString('en-CA')}.zip`);
+        break; }
       case 'bulk-trash': await trashFiles([...selected.values()]); break;
       case 'bulk-restore': await runBulk('restore', [...selected.values()]); selected.clear(); reset(); load(); break;
       case 'bulk-purge': await purgeFiles([...selected.values()]); break;

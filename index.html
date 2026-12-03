@@ -453,6 +453,20 @@ async function uploadFile(email, file, {name, parentId, mimeType, sourceMime}){
     return (await fetchChecked(`${UPLOAD}?uploadType=multipart&fields=id,name`, t, {method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body})).json();
   }
 }
+// This account's own permission ID, needed to remove its access to a file someone else shared.
+const permIds = {};
+async function myPermissionId(email){
+  if (!permIds[email]) permIds[email] = (await (await fetchChecked(`${API}/about?fields=user(permissionId)`, needToken(email))).json()).user.permissionId;
+  return permIds[email];
+}
+async function removeMyAccess(f){
+  const pid = await myPermissionId(f._acc);
+  const res = await fetch(`${API}/files/${f.id}/permissions/${pid}?supportsAllDrives=true`, {method:'DELETE', headers:{Authorization:'Bearer ' + needToken(f._acc)}});
+  if (res.ok || res.status === 204) return;
+  if (res.status === 404 || res.status === 403) throw new Error('it was opened through a link or a group, not shared with this account directly, so only the owner can remove it');
+  let msg = res.status + ''; try{ msg = (await res.json()).error.message; }catch{}
+  throw new Error(msg);
+}
 const patchFile = (f, body) => fetchChecked(`${API}/files/${f.id}?fields=id`, needToken(f._acc), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
 async function copyToAccount(f, target){
   const {blob, name, exportMime} = await downloadBlob(f._acc, f);
@@ -580,15 +594,17 @@ function bulkHtml(n){
   const items = [...selected.values()];
   const mineOnly = items.every(f => isOwned(f));
   const hasFolders = items.some(f => f.mimeType === FOLDER);
+  const othersOnly = items.every(f => !isOwned(f));
   if (view.mode === 'trash') return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected</strong>
     <button class="btn" data-act="bulk-restore">Restore</button>
     <button class="btn danger" data-act="bulk-purge">Delete forever</button>
     <button class="btn" data-act="bulk-clear">Clear</button></div>`;
-  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${mineOnly ? '' : ' · some are owned by someone else, so only Copy and Download work'}${hasFolders ? ' · folders are skipped when moving or copying' : ''}</strong>
-    <button class="btn" data-act="bulk-move" ${mineOnly ? '' : 'disabled title="You can only move files you own"'}>Move to account</button>
+  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${mineOnly ? '' : items.every(f => !isOwned(f)) ? ' · owned by someone else: you can copy, download or remove them from Shared' : ' · some are owned by someone else, so only Copy and Download work'}${hasFolders ? ' · folders are skipped when moving or copying' : ''}</strong>
+    ${othersOnly ? '' : `<button class="btn" data-act="bulk-move" ${mineOnly ? '' : 'disabled title="You can only move files you own"'}>Move to account</button>`}
     <button class="btn" data-act="bulk-copy">Copy to account</button>
+    ${othersOnly ? '<button class="btn danger" data-act="bulk-unshare">Remove from Shared</button>' : ''}
     <button class="btn" data-act="bulk-download">${n > 1 || hasFolders ? 'Download ZIP' : 'Download'}</button>
-    <button class="btn danger" data-act="bulk-trash" ${mineOnly ? '' : 'disabled title="You can only trash files you own"'}>Move to trash</button>
+    ${othersOnly ? '' : `<button class="btn danger" data-act="bulk-trash" ${mineOnly ? '' : 'disabled title="You can only trash files you own"'}>Move to trash</button>`}
     <button class="btn" data-act="bulk-clear">Clear</button></div>`;
 }
 const isOwned = f => view.mode === 'files' || view.mode === 'trash' || (f.owners || []).some(o => o.emailAddress === f._acc);
@@ -699,7 +715,7 @@ async function fileMenu(f){
     ...(own ? [{label:'Rename', value:'rename'}] : []),
     ...(isFolder ? [] : [{label:'Copy to another account', value:'copy', disabled: !others.length}]),
     ...(isFolder || !own ? [] : [{label:'Move to another account', value:'move', disabled: !others.length}]),
-    ...(own ? [{label:'Move to trash', value:'trash', cls:'danger'}] : [])];
+    ...(own ? [{label:'Move to trash', value:'trash', cls:'danger'}] : [{label:'Remove from Shared', value:'unshare', cls:'danger'}])];
   const owner = f.owners && f.owners[0];
   const intro = `${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}${owner && !own ? ' · owned by ' + esc(owner.displayName || owner.emailAddress) : ''}`;
   const choice = await choose(f.name, intro, items);
@@ -715,6 +731,7 @@ async function fileMenu(f){
     }
     else if (choice === 'copy' || choice === 'move') await transfer([f], choice === 'move');
     else if (choice === 'trash') await trashFiles([f]);
+    else if (choice === 'unshare') await unshareFiles([f]);
     else if (choice === 'restore') await runBulk('restore', [f]);
     else if (choice === 'purge') await purgeFiles([f]);
   }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
@@ -723,7 +740,7 @@ async function fileMenu(f){
 /* ---------- bulk actions ---------- */
 // Runs one step per file, in order, with a progress toast; returns {ok, failed}.
 async function runBulk(kind, files, target){
-  const label = {copy:'Copying', move:'Moving', trash:'Moving to trash', restore:'Restoring', purge:'Deleting', download:'Downloading'}[kind];
+  const label = {copy:'Copying', move:'Moving', trash:'Moving to trash', restore:'Restoring', purge:'Deleting', download:'Downloading', unshare:'Removing'}[kind];
   const tt = toast('', false, 3600000);
   let ok = 0; const failed = [];
   for (let i = 0; i < files.length; i++){
@@ -735,6 +752,7 @@ async function runBulk(kind, files, target){
         if (kind === 'move') await patchFile(f, {trashed:true});   // only after the copy succeeded
       }else if (kind === 'trash') await patchFile(f, {trashed:true});
       else if (kind === 'restore') await patchFile(f, {trashed:false});
+      else if (kind === 'unshare') await removeMyAccess(f);
       else if (kind === 'purge') await fetchChecked(`${API}/files/${f.id}`, needToken(f._acc), {method:'DELETE'});
       else if (kind === 'download'){
         const {blob, name} = await downloadBlob(f._acc, f);
@@ -746,7 +764,7 @@ async function runBulk(kind, files, target){
     }catch(e){ if (e.message !== 'no token') failed.push(`${f.name}: ${e.message}`); else failed.push(`${f.name}: account needs to reconnect`); }
   }
   tt.remove();
-  const done = {copy:'Copied', move:'Moved', trash:'Moved to trash', restore:'Restored', purge:'Deleted forever', download:'Downloaded'}[kind];
+  const done = {copy:'Copied', move:'Moved', trash:'Moved to trash', restore:'Restored', purge:'Deleted forever', download:'Downloaded', unshare:'Removed from Shared'}[kind];
   if (ok) toast(`${done} ${ok} file${ok > 1 ? 's' : ''}${target ? ' to ' + target : ''}`);
   if (failed.length) toast(`${failed.length} failed. ${failed.slice(0, 3).join(' · ')}${failed.length > 3 ? ' …' : ''}`, true);
   return {ok, failed};
@@ -780,6 +798,14 @@ async function trashFiles(files){
   await runBulk('trash', files);
   selected.clear(); reset(); load();
   [...new Set(files.map(f => f._acc))].forEach(refreshQuota);
+}
+async function unshareFiles(files){
+  const ok = await confirmBox('Remove from Shared', files.length === 1
+    ? `Remove “${files[0].name}” from ${files[0]._acc}? That account loses access to it until the owner shares it again. Nothing is deleted for the owner.`
+    : `Remove ${files.length} items from Shared? Each account loses access to them until the owner shares them again. Nothing is deleted for the owners.`, 'Remove', true);
+  if (!ok) return;
+  await runBulk('unshare', files);
+  selected.clear(); reset(); load();
 }
 async function purgeFiles(files){
   const ok = await confirmBox('Delete forever', `Permanently delete ${files.length === 1 ? '“' + files[0].name + '”' : files.length + ' items'}? This can’t be undone.`, 'Delete forever', true);
@@ -977,6 +1003,7 @@ document.addEventListener('click', async e => {
         break; }
       case 'bulk-trash': await trashFiles([...selected.values()]); break;
       case 'bulk-restore': await runBulk('restore', [...selected.values()]); selected.clear(); reset(); load(); break;
+      case 'bulk-unshare': await unshareFiles([...selected.values()]); break;
       case 'bulk-purge': await purgeFiles([...selected.values()]); break;
     }
   }catch(err){ if (err.message !== 'no token') toast(err.message, true); }

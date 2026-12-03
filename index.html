@@ -98,6 +98,14 @@ section>*{max-width:1080px;margin-left:auto;margin-right:auto;padding-left:22px;
 .seg{display:inline-flex;background:var(--ctl);border-radius:9999px;padding:3px}
 .seg button{min-height:38px;padding:0 16px;border:0;border-radius:9999px;background:none;cursor:pointer;font-size:14px;letter-spacing:-.224px;color:var(--slate);white-space:nowrap}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
+.bd{display:flex;flex-direction:column;gap:16px}
+.bd-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:15px}
+.bd-d{font-size:12px;margin-top:4px;white-space:normal}
+.bd-note{font-size:14px;color:var(--slate);background:var(--mist);border-radius:16px;padding:14px 16px;margin:20px 0}
+.bd-h{font-family:var(--display);font-size:17px;font-weight:600;margin:20px 0 10px}
+.bd-file{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:0 20px;border-bottom:1px solid var(--hair);color:var(--ink);font-size:15px}
+.bd-file:last-child{border-bottom:0}.bd-file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-file:hover{background:var(--ctl);text-decoration:none}
 .toolbar form{display:flex;gap:8px;flex:1 1 280px}
 .crumbs{font-size:14px;letter-spacing:-.224px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 0 12px;color:var(--steel)}
 .crumbs button{background:none;border:0;cursor:pointer;color:var(--link);min-height:32px;padding:0 4px}
@@ -487,6 +495,7 @@ function renderCards(){
       ${live ? '' : '<span class="flag">reconnect needed</span>'}
       <div class="row">
         <button class="btn" data-act="browse">Browse</button>
+        <button class="btn" data-act="storage">Storage</button>
         <button class="btn${live ? '' : ' warn'}" data-act="reconnect">Reconnect</button>
         <button class="btn ghost" data-act="remove">Remove</button>
       </div></div>`;
@@ -682,6 +691,50 @@ async function doNewFolder(){
   }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
 }
 
+/* ---------- storage breakdown ---------- */
+// Hidden app data (e.g. Aternos backups) lives in each app's private appDataFolder, which no other app can list.
+// It still counts toward Drive usage, so it is estimated as: Drive usage − visible files you own − Drive trash.
+async function storageDetails(email){
+  let t;
+  try{ t = needToken(email); }catch{ return; }
+  const box = modal('Storage · ' + email, '<p class="num">Adding up every file you own in this account…</p>', [{label:'Close', value:null}]);
+  const scrim = [...document.querySelectorAll('.scrim')].pop();
+  const set = html => { const mb = scrim && scrim.querySelector('.mb'); if (mb) mb.innerHTML = html; };
+  try{
+    const about = await (await fetchChecked(`${API}/about?fields=storageQuota`, t)).json();
+    const q = about.storageQuota;
+    const total = Number(q.usage || 0), drive = Number(q.usageInDrive || 0), trash = Number(q.usageInDriveTrash || 0);
+    let visible = 0, count = 0, pageToken = null;
+    do{
+      const p = new URLSearchParams({q:"'me' in owners and trashed=false", fields:'nextPageToken,files(quotaBytesUsed)', pageSize:'1000'});
+      if (pageToken) p.set('pageToken', pageToken);
+      const r = await (await fetchChecked(`${API}/files?${p}`, t)).json();
+      r.files.forEach(f => { visible += Number(f.quotaBytesUsed || 0); count++; });
+      pageToken = r.nextPageToken;
+      set(`<p class="num">Adding up every file you own in this account… ${count.toLocaleString()} files so far</p>`);
+    }while(pageToken);
+    const big = await (await fetchChecked(`${API}/files?${new URLSearchParams({q:"'me' in owners and trashed=false and mimeType!='application/vnd.google-apps.folder'", fields:'files(id,name,quotaBytesUsed,webViewLink)', orderBy:'quotaBytesUsed desc', pageSize:'8'})}`, t)).json();
+    const hidden = Math.max(0, drive - visible - trash);
+    const other = Math.max(0, total - drive);
+    const rows = [
+      ['Files you can see in Drive', visible, `${count.toLocaleString()} files`],
+      ['Hidden app data', hidden, 'backups and data saved by apps like Aternos (estimate)'],
+      ['Drive trash', trash, 'still counts until you empty the trash'],
+      ['Gmail and Google Photos', other, 'Google reports these together']
+    ];
+    const max = Math.max(1, ...rows.map(r => r[1]));
+    set(`<p style="margin-top:0">${fmtBytes(total)} used${q.limit ? ' of ' + fmtBytes(q.limit) : ''}</p>
+      <div class="bd">${rows.map(([n, v, d]) => `<div class="bd-row"><div class="bd-top"><span>${esc(n)}</span><span class="num">${fmtBytes(v)}</span></div>
+        <div class="bar"><span style="width:${v / max * 100}%;background:${n === 'Hidden app data' && v > 0 ? 'var(--warn)' : 'var(--blue)'}"></span></div><div class="num bd-d">${esc(d)}</div></div>`).join('')}</div>
+      ${hidden > 0 ? `<p class="bd-note">To see which apps hold hidden data, open <a href="https://drive.google.com/drive/settings" target="_blank" rel="noopener">Google Drive settings</a> as this account and choose <b>Manage apps</b>. Each app shows its size, and <b>Options → Delete hidden app data</b> removes it permanently.</p>` : ''}
+      ${big.files.length ? `<h4 class="bd-h">Largest files</h4><div class="menu-list">${big.files.map(f => `<a class="bd-file" href="${esc(f.webViewLink || 'https://drive.google.com/open?id=' + f.id)}" target="_blank" rel="noopener"><span>${esc(f.name)}</span><span class="num">${fmtBytes(f.quotaBytesUsed)}</span></a>`).join('')}</div>` : ''}
+      <p class="num">Google can take up to 72 hours to update usage after big deletions.</p>`);
+  }catch(e){
+    if (e.message !== 'no token') set(`<p>${esc(e.message)}</p>`);
+  }
+  return box;
+}
+
 /* ---------- setup ---------- */
 async function openSetup(){
   const origin = location.origin && location.origin !== 'null' ? location.origin : '(open this page from http://localhost or GitHub Pages; file:// will not work)';
@@ -717,6 +770,7 @@ $('#cards').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const email = b.closest('.card').dataset.email;
   if (b.dataset.act === 'browse'){ view = {email}; renderTabs(); renderBrowser(); loadFolder(email); $('#filesSec').scrollIntoView({behavior:'smooth'}); }
+  else if (b.dataset.act === 'storage') storageDetails(email);
   else if (b.dataset.act === 'reconnect') connect(email);
   else if (b.dataset.act === 'remove') removeAccount(email);
 });

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --canvas:#f6f8f7;--ink:#000;--carbon:#0f0e12;--steel:#e5e5e5;--graphite:#b2b2b2;
+  --surface:#fff;--muted:#6b6b6b;--amber:#f0a800;--link:#0071bb;
+  --fg-inv:#f6f8f7;
+  --s15:15px;--s22:22px;--s33:33px;--s66:66px;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --canvas:#0f0e12;--ink:#f6f8f7;--carbon:#000;--steel:#2a292e;--graphite:#6e6d73;
+  --surface:#17161b;--muted:#9a99a0;--link:#5aaee6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;border-radius:0!important;box-shadow:none!important}
+html,body{margin:0;background:var(--canvas);color:var(--ink)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:300;font-size:14px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--s22)}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-weight:300;margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:300;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--canvas)}
+.btn.solid{background:var(--ink);color:var(--canvas)}
+.btn.solid:hover{opacity:.85}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{border-color:var(--ink);background:transparent;color:var(--ink)}
+.btn.warn{border-color:var(--amber);color:var(--ink);background:var(--amber)}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=text],input[type=search]{min-height:44px;padding:0 12px;border:1px solid var(--graphite);background:var(--surface);width:100%}
+input:focus,button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+
+/* nav */
+header.nav{border-bottom:1px solid var(--steel)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:var(--s15);flex-wrap:wrap}
+.brand{font-size:24px;font-weight:300;letter-spacing:-.01em}
+.nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* overview band */
+.band{background:var(--carbon);color:#f6f8f7;padding:var(--s33) 0 var(--s66)}
+[data-theme="dark"] .band{border-bottom:1px solid var(--steel)}
+.band .label{font-size:13px;font-weight:100;color:#b2b2b2;text-transform:lowercase}
+.band .big{font-size:40px;line-height:1.11;font-weight:200;margin:8px 0 var(--s22)}
+.stack{display:flex;height:14px;border:1px solid #3a393f;background:#1d1c22;overflow:hidden}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s15) var(--s22);margin-top:var(--s15);font-size:13px;font-weight:100}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid #6e6d73}
+.empty-band{font-size:13px;font-weight:100;color:#b2b2b2}
+
+/* accounts */
+section{padding:var(--s33) 0 0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:0;gap:var(--s15);flex-wrap:wrap}
+.sec-head h2{font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));border-left:1px solid var(--steel)}
+.card{border-right:1px solid var(--steel);border-bottom:1px solid var(--steel);padding:var(--s22);display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.who{display:flex;gap:12px;align-items:center;min-width:0}
+.who img,.who .ph{width:40px;height:40px;flex:none;background:var(--steel);object-fit:cover;filter:grayscale(1)}
+.who .ph{display:grid;place-items:center;font-size:16px}
+.who div{min-width:0}
+.who .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .em{font-size:13px;font-weight:100;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;background:var(--steel)}
+.bar span{display:block;height:100%;background:var(--ink)}
+.bar.full span{background:var(--amber)}
+.usage{font-size:13px;font-weight:100;display:flex;justify-content:space-between}
+.flag{font-size:12px;background:var(--amber);color:#000;padding:2px 8px;align-self:flex-start}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}
+.placeholder{padding:var(--s33) 0;font-weight:100;color:var(--muted)}
+
+/* tabs + browser */
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--steel)}
+.tab{min-height:44px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;white-space:nowrap;font-weight:300;color:var(--muted)}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:var(--s15) 0}
+.toolbar form{display:flex;gap:8px;flex:1 1 260px}
+.crumbs{font-size:13px;font-weight:100;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-bottom:var(--s15)}
+.crumbs button{background:none;border:0;cursor:pointer;color:var(--link);min-height:32px;padding:0 4px;font-weight:300}
+.crumbs button:last-child{color:var(--ink);cursor:default}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:100;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--ink)}
+td{padding:6px 8px;border-bottom:1px solid var(--steel);vertical-align:middle}
+td.nm{word-break:break-word}
+td.nm button{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-weight:300;min-height:44px}
+td.nm button:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--graphite);padding:1px 6px;min-width:46px;text-align:center}
+.tag.folder{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
+.num{font-variant-numeric:tabular-nums;font-size:13px;font-weight:100;white-space:nowrap}
+.more{display:flex;justify-content:center;padding:var(--s22) 0}
+.status{padding:var(--s22) 0;font-weight:100;color:var(--muted)}
+
+@media (max-width:700px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--steel);padding:8px 0;display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center}
+  td{border:0;padding:2px 0}
+  td.t{grid-row:1/3}
+  td.nm{grid-column:2}
+  td.acts{grid-column:3;grid-row:1/3}
+  td.acc,td.sz,td.md{grid-column:2;display:inline;font-size:12px}
+  td.acc:empty,td.sz:empty{display:none}
+  .meta-row{grid-column:2;font-size:12px;color:var(--muted)}
+  .band .big{font-size:30px}
+}
+
+/* footer */
+footer{background:var(--carbon);color:#b2b2b2;margin-top:var(--s66);padding:var(--s33) 0;font-size:13px;font-weight:100}
+[data-theme="dark"] footer{border-top:1px solid var(--steel)}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(15,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--canvas);border:1px solid var(--ink);width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:var(--s22)}
+.modal h3{font-size:19px;margin-bottom:var(--s15)}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:var(--s22);flex-wrap:wrap}
+.modal ol{padding-left:20px;margin:0 0 var(--s15)}
+.modal li{margin-bottom:6px}
+.modal code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--steel);padding:1px 4px;word-break:break-all}
+.modal label{display:block;font-size:13px;font-weight:100;margin:var(--s15) 0 6px}
+.menu-list{display:flex;flex-direction:column;border-top:1px solid var(--steel)}
+.menu-list button{min-height:48px;text-align:left;padding:0 12px;background:none;border:0;border-bottom:1px solid var(--steel);cursor:pointer;font-weight:300}
+.menu-list button:hover{background:var(--steel)}
+.menu-list button.danger{color:#b46e00}
+[data-theme="dark"] .menu-list button.danger{color:var(--amber)}
+
+/* toasts */
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--carbon);color:#f6f8f7;padding:12px 14px;font-size:13px;border:1px solid #3a393f;word-break:break-word}
+.toast.err{background:var(--amber);color:#000;border-color:var(--amber)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">drive dashboard</div>
+    <div class="nav-actions">
+      <button class="btn solid" id="addBtn">add google account</button>
+      <button class="btn" id="setupBtn">setup</button>
+      <button class="btn ghost" id="themeBtn" aria-label="Toggle light or dark mode">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="band">
+  <div class="wrap" id="overview"></div>
+</div>
+
+<main class="wrap">
+  <section>
+    <div class="sec-head"><h2>accounts</h2><span class="num" id="accCount"></span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="filesSec">
+    <div class="sec-head"><h2>files</h2></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="browser"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">drive dashboard · runs entirely in your browser · tokens stay in this tab's session storage · remove only disconnects an account, nothing in drive is deleted</div></footer>
+
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileInput" multiple class="sr">
+
+<script>
+(() => {
+'use strict';
+const API = 'https://www.googleapis.com/drive/v3';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+const SCOPE = 'https://www.googleapis.com/auth/drive';
+const FOLDER = 'application/vnd.google-apps.folder';
+const GOOGLE_EXPORT = {
+  'application/vnd.google-apps.document':{mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ext:'docx'},
+  'application/vnd.google-apps.spreadsheet':{mime:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ext:'xlsx'},
+  'application/vnd.google-apps.presentation':{mime:'application/vnd.openxmlformats-officedocument.presentationml.presentation',ext:'pptx'},
+  'application/vnd.google-apps.drawing':{mime:'image/png',ext:'png'}
+};
+const SHADES_L = ['#000000','#555555','#8a8a8a','#b2b2b2','#2b2b2b','#707070','#c9c9c9','#3f3f3f'];
+const SHADES_D = ['#f6f8f7','#b2b2b2','#7d7d84','#55545a','#dcdcdc','#949399','#3d3c42','#c4c4c4'];
+
+/* ---------- storage ---------- */
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+const ss = {
+  get(k, d){ try{ const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; }catch{ return d; } },
+  set(k, v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+let clientId = ls.get('dd.clientId', '');
+let accounts = ls.get('dd.accounts', []);          // [{email,name,photo,usage,limit}]
+let tokens = ss.get('dd.tokens', {});              // {email:{token,exp}}
+const saveAccounts = () => ls.set('dd.accounts', accounts);
+const saveTokens = () => ss.set('dd.tokens', tokens);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtBytes = n => {
+  n = Number(n); if (!isFinite(n) || n < 0) return '—';
+  const u = ['B','KB','MB','GB','TB','PB']; let i = 0;
+  while (n >= 1024 && i < u.length - 1){ n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
+};
+const fmtDate = s => s ? new Date(s).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const shade = i => (isDark() ? SHADES_D : SHADES_L)[i % 8];
+const tokenFor = email => { const t = tokens[email]; return t && t.exp > Date.now() + 30000 ? t.token : null; };
+
+function toast(msg, err = false, ms = 4500){
+  const el = document.createElement('div');
+  el.className = 'toast' + (err ? ' err' : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), err ? 8000 : ms);
+  return el;
+}
+
+/* ---------- modals ---------- */
+function modal(title, bodyHtml, buttons){
+  return new Promise(resolve => {
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scrim.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="mb">${bodyHtml}</div><div class="foot"></div></div>`;
+    const foot = scrim.querySelector('.foot');
+    const close = v => { scrim.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    (buttons || [{label:'close', value:null}]).forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'btn' + (b.cls ? ' ' + b.cls : '');
+      btn.textContent = b.label;
+      btn.onclick = () => close(typeof b.value === 'function' ? b.value(scrim) : b.value);
+      foot.appendChild(btn);
+    });
+    const onKey = e => {
+      if (e.key === 'Escape') close(null);
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); foot.lastChild.click(); }
+    };
+    document.addEventListener('keydown', onKey);
+    scrim.addEventListener('click', e => { if (e.target === scrim) close(null); });
+    document.body.appendChild(scrim);
+    (scrim.querySelector('input') || foot.lastChild).focus();
+    scrim._close = close;
+    if (buttons && buttons._onOpen) buttons._onOpen(scrim, close);
+  });
+}
+const confirmBox = (title, text, okLabel = 'ok', danger = false) =>
+  modal(title, `<p>${esc(text)}</p>`, [{label:'cancel', value:false}, {label:okLabel, value:true, cls: danger ? 'warn' : 'solid'}]);
+const promptBox = (title, label, value = '') =>
+  modal(title, `<label for="pIn">${esc(label)}</label><input type="text" id="pIn" value="${esc(value)}">`,
+    [{label:'cancel', value:null}, {label:'save', cls:'solid', value: s => s.querySelector('#pIn').value.trim() || null}]);
+
+/* ---------- auth ---------- */
+function gisReady(){
+  return new Promise((res, rej) => {
+    let n = 0;
+    const t = setInterval(() => {
+      if (window.google && google.accounts && google.accounts.oauth2){ clearInterval(t); res(); }
+      else if (++n > 100){ clearInterval(t); rej(new Error('Google sign-in library did not load. Check your connection or ad blocker.')); }
+    }, 100);
+  });
+}
+
+async function requestToken(hint){
+  if (!clientId){ await openSetup(); if (!clientId) return null; }
+  await gisReady();
+  return new Promise((resolve, reject) => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: SCOPE,
+      prompt: hint ? '' : 'select_account',
+      hint: hint || undefined,
+      login_hint: hint || undefined,
+      callback: r => r.error ? reject(new Error(r.error_description || r.error)) : resolve(r),
+      error_callback: e => reject(new Error(e && e.message ? e.message : (e && e.type) || 'Sign-in was cancelled'))
+    });
+    client.requestAccessToken(hint ? {hint, login_hint: hint, prompt: ''} : {prompt: 'select_account'});
+  });
+}
+
+async function connect(hint){
+  try{
+    const r = await requestToken(hint);
+    if (!r) return;
+    const about = await (await fetchChecked(`${API}/about?fields=user(displayName,emailAddress,photoLink),storageQuota`, r.access_token)).json();
+    const email = about.user.emailAddress;
+    if (hint && hint !== email) toast(`Signed in as ${email} instead of ${hint}.`, true);
+    tokens[email] = {token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000};
+    saveTokens();
+    const acc = {
+      email,
+      name: about.user.displayName || email,
+      photo: about.user.photoLink || '',
+      usage: Number(about.storageQuota.usage || 0),
+      limit: about.storageQuota.limit ? Number(about.storageQuota.limit) : null
+    };
+    const i = accounts.findIndex(a => a.email === email);
+    if (i >= 0) accounts[i] = acc; else accounts.push(acc);
+    saveAccounts();
+    toast(`${i >= 0 ? 'Reconnected' : 'Connected'} ${email}`);
+    renderAll();
+  }catch(e){ toast('Sign-in failed: ' + e.message, true); }
+}
+
+async function refreshQuota(email){
+  const t = tokenFor(email); if (!t) return;
+  try{
+    const about = await (await fetchChecked(`${API}/about?fields=storageQuota`, t)).json();
+    const a = accounts.find(x => x.email === email);
+    if (a){ a.usage = Number(about.storageQuota.usage || 0); a.limit = about.storageQuota.limit ? Number(about.storageQuota.limit) : null; saveAccounts(); renderOverview(); renderCards(); }
+  }catch{}
+}
+
+async function removeAccount(email){
+  const ok = await confirmBox('remove account', `Disconnect ${email} from this dashboard? Nothing in its Google Drive will be deleted.`, 'remove', true);
+  if (!ok) return;
+  const t = tokens[email] && tokens[email].token;
+  if (t && window.google && google.accounts) try{ google.accounts.oauth2.revoke(t, () => {}); }catch{}
+  delete tokens[email]; saveTokens();
+  accounts = accounts.filter(a => a.email !== email); saveAccounts();
+  if (view.email === email) view = {email:null};
+  toast(`Removed ${email}`);
+  renderAll();
+}
+
+/* ---------- api ---------- */
+async function fetchChecked(url, token, opts = {}){
+  const res = await fetch(url, {...opts, headers:{...(opts.headers || {}), Authorization:'Bearer ' + token}});
+  if (!res.ok){
+    let msg = res.status + ' ' + res.statusText;
+    try{ const j = await res.json(); if (j.error) msg = (j.error.message || j.error_description || msg) + ` (${res.status})`; }catch{}
+    if (res.status === 401) msg = 'Access expired, please reconnect. ' + msg;
+    throw new Error(msg);
+  }
+  return res;
+}
+function needToken(email){
+  const t = tokenFor(email);
+  if (!t){ toast(`${email} needs to reconnect.`, true); renderCards(); throw new Error('no token'); }
+  return t;
+}
+const FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink,parents)';
+
+async function listFiles(email, {folderId, query, pageToken, recent, pageSize = 50}){
+  const t = needToken(email);
+  const q = ['trashed=false'];
+  if (query) q.push(`name contains '${query.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`);
+  else if (recent) q.push(`mimeType!='${FOLDER}'`);
+  else q.push(`'${folderId || 'root'}' in parents`);
+  const p = new URLSearchParams({
+    q: q.join(' and '), fields: FIELDS, pageSize: String(pageSize),
+    orderBy: recent || query ? 'modifiedTime desc' : 'folder,name'
+  });
+  if (pageToken) p.set('pageToken', pageToken);
+  return (await fetchChecked(`${API}/files?${p}`, t)).json();
+}
+
+async function downloadBlob(email, f){
+  const t = needToken(email);
+  const ex = GOOGLE_EXPORT[f.mimeType];
+  let url, name = f.name;
+  if (ex){
+    url = `${API}/files/${f.id}/export?mimeType=${encodeURIComponent(ex.mime)}`;
+    if (!name.toLowerCase().endsWith('.' + ex.ext)) name += '.' + ex.ext;
+  }else if (f.mimeType.startsWith('application/vnd.google-apps')){
+    throw new Error('This Google file type cannot be downloaded.');
+  }else{
+    url = `${API}/files/${f.id}?alt=media`;
+  }
+  const blob = await (await fetchChecked(url, t)).blob();
+  return {blob, name, exportMime: ex ? ex.mime : null};
+}
+
+async function uploadFile(email, file, {name, parentId, mimeType, sourceMime}){
+  const t = needToken(email);
+  const meta = {name: name || file.name};
+  if (parentId) meta.parents = [parentId];
+  if (mimeType) meta.mimeType = mimeType;
+  const contentType = sourceMime || file.type || 'application/octet-stream';
+  try{
+    const init = await fetchChecked(`${UPLOAD}?uploadType=resumable&fields=id,name`, t, {
+      method:'POST',
+      headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':contentType,'X-Upload-Content-Length':String(file.size)},
+      body: JSON.stringify(meta)
+    });
+    const loc = init.headers.get('Location');
+    if (!loc) throw new Error('no upload session');
+    const r = await fetch(loc, {method:'PUT', headers:{'Content-Type':contentType}, body:file});
+    if (!r.ok) throw new Error('Upload failed (' + r.status + ')');
+    return r.json();
+  }catch(e){
+    if (/expired|401|403|404/.test(e.message) && !/no upload session/.test(e.message)) throw e;
+    // multipart fallback
+    const boundary = 'dd' + Math.random().toString(36).slice(2);
+    const body = new Blob([
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
+      `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`, file, `\r\n--${boundary}--`
+    ]);
+    const r = await fetchChecked(`${UPLOAD}?uploadType=multipart&fields=id,name`, t, {
+      method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body
+    });
+    return r.json();
+  }
+}
+
+/* ---------- view state ---------- */
+let view = {email:null};   // null = all accounts
+let browse = {};           // per-account state: {path:[{id,name}], query, files, next}
+let allState = {files:[], loading:false};
+
+function stateFor(email){
+  if (!browse[email]) browse[email] = {path:[{id:'root', name:'My Drive'}], query:'', files:[], next:null, loading:false};
+  return browse[email];
+}
+
+/* ---------- render ---------- */
+function renderOverview(){
+  const el = $('#overview');
+  if (!accounts.length){
+    el.innerHTML = `<div class="label">combined storage</div><div class="big">no accounts yet</div><div class="empty-band">open setup, paste your OAuth client ID, then add your first google account.</div>`;
+    return;
+  }
+  const used = accounts.reduce((s, a) => s + (a.usage || 0), 0);
+  const unlimited = accounts.some(a => !a.limit);
+  const limit = accounts.reduce((s, a) => s + (a.limit || 0), 0);
+  const denom = unlimited ? used || 1 : limit || 1;
+  el.innerHTML = `
+    <div class="label">combined storage · ${accounts.length} account${accounts.length > 1 ? 's' : ''}</div>
+    <div class="big">${fmtBytes(used)} <span style="color:#b2b2b2">/ ${unlimited ? 'unlimited' : fmtBytes(limit)}</span></div>
+    <div class="stack" role="img" aria-label="Storage used by account">
+      ${accounts.map((a, i) => `<span title="${esc(a.email)}: ${fmtBytes(a.usage)}" style="width:${Math.max(0, (a.usage || 0) / denom * 100)}%;background:${SHADES_D[i % 8]}"></span>`).join('')}
+    </div>
+    <div class="legend">${accounts.map((a, i) => `<span><i style="background:${SHADES_D[i % 8]}"></i>${esc(a.email)} · ${fmtBytes(a.usage)}</span>`).join('')}</div>`;
+}
+
+function renderCards(){
+  $('#accCount').textContent = accounts.length ? accounts.length + ' connected' : '';
+  const el = $('#cards');
+  if (!accounts.length){ el.innerHTML = `<div class="placeholder" style="padding-left:22px">no accounts connected.</div>`; return; }
+  el.innerHTML = accounts.map((a, i) => {
+    const pct = a.limit ? Math.min(100, a.usage / a.limit * 100) : 0;
+    const live = !!tokenFor(a.email);
+    return `<div class="card" data-email="${esc(a.email)}">
+      <div class="who">${a.photo ? `<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">` : `<div class="ph">${esc((a.name || a.email)[0].toUpperCase())}</div>`}
+        <div><div class="nm">${esc(a.name)}</div><div class="em">${esc(a.email)}</div></div></div>
+      <div class="bar${pct > 90 ? ' full' : ''}"><span style="width:${pct}%;background:${pct > 90 ? '' : shade(i)}"></span></div>
+      <div class="usage"><span>${fmtBytes(a.usage)} used</span><span>${a.limit ? pct.toFixed(0) + '% of ' + fmtBytes(a.limit) : 'unlimited'}</span></div>
+      ${pct > 90 ? '<span class="flag">over 90% full</span>' : ''}
+      ${live ? '' : '<span class="flag">reconnect needed</span>'}
+      <div class="row">
+        <button class="btn" data-act="browse">browse</button>
+        <button class="btn${live ? '' : ' warn'}" data-act="reconnect">reconnect</button>
+        <button class="btn ghost" data-act="remove">remove</button>
+      </div></div>`;
+  }).join('');
+}
+
+function renderTabs(){
+  const t = $('#tabs');
+  t.innerHTML = `<button class="tab${view.email ? '' : ' on'}" role="tab" data-email="">all accounts</button>` +
+    accounts.map(a => `<button class="tab${view.email === a.email ? ' on' : ''}" role="tab" data-email="${esc(a.email)}">${esc(a.email)}</button>`).join('');
+}
+
+const typeTag = f => {
+  const m = f.mimeType || '';
+  if (m === FOLDER) return ['folder','folder'];
+  const g = {document:'doc',spreadsheet:'sheet',presentation:'slides',form:'form',drawing:'draw',shortcut:'link'};
+  if (m.startsWith('application/vnd.google-apps.')) return [g[m.split('.').pop()] || 'gapp',''];
+  const ext = (f.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1];
+  if (ext) return [ext.toLowerCase(),''];
+  if (m.startsWith('image/')) return ['img',''];
+  if (m.startsWith('video/')) return ['video',''];
+  if (m.startsWith('audio/')) return ['audio',''];
+  return ['file',''];
+};
+
+function rowsHtml(files, showAcc){
+  if (!files.length) return '';
+  return files.map((f, idx) => {
+    const [tag, cls] = typeTag(f);
+    return `<tr data-i="${idx}">
+      <td class="t"><span class="tag ${cls}">${esc(tag)}</span></td>
+      <td class="nm"><button data-act="${f.mimeType === FOLDER ? 'open-folder' : 'menu'}">${esc(f.name)}</button></td>
+      <td class="acc num">${showAcc ? esc(f._acc) : ''}</td>
+      <td class="sz num">${f.size ? fmtBytes(f.size) : ''}</td>
+      <td class="md num">${fmtDate(f.modifiedTime)}</td>
+      <td class="acts"><button class="btn ghost" data-act="menu" aria-label="Actions for ${esc(f.name)}">⋯</button></td>
+    </tr>`;
+  }).join('');
+}
+const tableHtml = (files, showAcc) => `<table><thead><tr><th>type</th><th>name</th><th>${showAcc ? 'account' : ''}</th><th>size</th><th>modified</th><th><span class="sr">actions</span></th></tr></thead><tbody>${rowsHtml(files, showAcc)}</tbody></table>`;
+
+let currentFiles = [];
+function renderBrowser(){
+  const el = $('#browser');
+  if (!accounts.length){ el.innerHTML = `<div class="status">connect an account to see files.</div>`; return; }
+  if (!view.email){
+    currentFiles = allState.files;
+    el.innerHTML = `<div class="toolbar"><span class="num">recently modified across all connected accounts</span><span style="flex:1"></span><button class="btn" id="refreshAll">refresh</button></div>
+      ${allState.loading ? '<div class="status">loading…</div>' : allState.files.length ? tableHtml(allState.files, true) : '<div class="status">no files, or every account needs to reconnect.</div>'}`;
+    return;
+  }
+  const s = stateFor(view.email);
+  currentFiles = s.files;
+  const live = !!tokenFor(view.email);
+  el.innerHTML = `
+    <div class="toolbar">
+      <form id="searchForm"><input type="search" id="searchIn" placeholder="search by file name" value="${esc(s.query)}" aria-label="Search files"><button class="btn" type="submit">search</button></form>
+      <button class="btn" id="newFolderBtn" ${live && !s.query ? '' : 'disabled'}>new folder</button>
+      <button class="btn solid" id="uploadBtn" ${live && !s.query ? '' : 'disabled'}>upload</button>
+    </div>
+    <div class="crumbs">${s.query
+      ? `<span>results for “${esc(s.query)}”</span> <button data-crumb="clear">clear search</button>`
+      : s.path.map((p, i) => `<button data-crumb="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div>
+    ${!live ? `<div class="status">this account needs to reconnect. <button class="btn warn" id="recoBtn">reconnect</button></div>`
+      : s.loading && !s.files.length ? '<div class="status">loading…</div>'
+      : s.files.length ? tableHtml(s.files, false) : '<div class="status">this folder is empty.</div>'}
+    ${s.next ? `<div class="more"><button class="btn" id="moreBtn" ${s.loading ? 'disabled' : ''}>${s.loading ? 'loading…' : 'load more'}</button></div>` : ''}`;
+}
+
+function renderAll(){ renderOverview(); renderCards(); renderTabs(); renderBrowser(); if (!view.email) loadAll(); else if (!stateFor(view.email).files.length) loadFolder(view.email); }
+
+/* ---------- loaders ---------- */
+async function loadAll(){
+  const live = accounts.filter(a => tokenFor(a.email));
+  if (!live.length){ allState = {files:[], loading:false}; renderBrowser(); return; }
+  allState.loading = true; renderBrowser();
+  const results = await Promise.all(live.map(async a => {
+    try{ const r = await listFiles(a.email, {recent:true, pageSize:25}); return r.files.map(f => ({...f, _acc:a.email})); }
+    catch(e){ if (e.message !== 'no token') toast(`${a.email}: ${e.message}`, true); return []; }
+  }));
+  allState = {files: results.flat().sort((x, y) => new Date(y.modifiedTime) - new Date(x.modifiedTime)).slice(0, 60), loading:false};
+  if (!view.email) renderBrowser();
+}
+
+async function loadFolder(email, more = false){
+  const s = stateFor(email);
+  if (!tokenFor(email)){ renderBrowser(); return; }
+  s.loading = true; if (!more){ s.files = []; s.next = null; } renderBrowser();
+  try{
+    const r = await listFiles(email, {folderId: s.path[s.path.length - 1].id, query: s.query, pageToken: more ? s.next : null});
+    s.files = s.files.concat(r.files.map(f => ({...f, _acc:email})));
+    s.next = r.nextPageToken || null;
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+  s.loading = false;
+  if (view.email === email) renderBrowser();
+}
+
+function reloadCurrent(){ if (view.email) loadFolder(view.email); else loadAll(); }
+
+/* ---------- file actions ---------- */
+async function fileMenu(f){
+  const others = accounts.filter(a => a.email !== f._acc && tokenFor(a.email));
+  const isFolder = f.mimeType === FOLDER;
+  const items = [
+    ['open', 'open in google drive'],
+    ...(isFolder ? [] : [['download', 'download']]),
+    ['rename', 'rename'],
+    ...(isFolder ? [] : others.map(a => ['copy:' + a.email, 'copy to ' + a.email])),
+    ['trash', 'move to trash', 'danger']
+  ];
+  const body = `<p class="num" style="margin-top:0">${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}</p>
+    <div class="menu-list">${items.map(([v, l, c]) => `<button data-v="${esc(v)}" class="${c || ''}">${esc(l)}</button>`).join('')}</div>`;
+  const btns = [{label:'close', value:null}];
+  btns._onOpen = (scrim, close) => scrim.querySelectorAll('.menu-list button').forEach(b => b.onclick = () => close(b.dataset.v));
+  const choice = await modal(f.name, body, btns);
+  if (!choice) return;
+  try{
+    if (choice === 'open') window.open(f.webViewLink || `https://drive.google.com/open?id=${f.id}`, '_blank', 'noopener');
+    else if (choice === 'download') await doDownload(f);
+    else if (choice === 'rename') await doRename(f);
+    else if (choice === 'trash') await doTrash(f);
+    else if (choice.startsWith('copy:')) await doCopy(f, choice.slice(5));
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+}
+
+async function doDownload(f){
+  const tt = toast(`Downloading ${f.name}…`);
+  const {blob, name} = await downloadBlob(f._acc, f);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  tt.remove(); toast(`Downloaded ${name}`);
+}
+
+async function doRename(f){
+  const name = await promptBox('rename', 'new name', f.name);
+  if (!name || name === f.name) return;
+  const t = needToken(f._acc);
+  await fetchChecked(`${API}/files/${f.id}?fields=id,name`, t, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+  toast(`Renamed to ${name}`);
+  reloadCurrent();
+}
+
+async function doTrash(f){
+  const ok = await confirmBox('move to trash', `Move “${f.name}” to the trash in ${f._acc}? You can restore it from Google Drive's trash for 30 days.`, 'move to trash', true);
+  if (!ok) return;
+  const t = needToken(f._acc);
+  await fetchChecked(`${API}/files/${f.id}`, t, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({trashed:true})});
+  toast(`Moved ${f.name} to trash`);
+  reloadCurrent(); refreshQuota(f._acc);
+}
+
+async function doCopy(f, target){
+  const tt = toast(`Copying ${f.name} to ${target}…`, false, 600000);
+  try{
+    const {blob, name, exportMime} = await downloadBlob(f._acc, f);
+    // Google files: upload the exported Office file with the Google mimeType so Drive converts it back.
+    await uploadFile(target, blob, exportMime && f.mimeType !== 'application/vnd.google-apps.drawing'
+      ? {name: f.name, mimeType: f.mimeType, sourceMime: exportMime}
+      : {name, sourceMime: blob.type || f.mimeType});
+    toast(`Copied ${f.name} to ${target} (My Drive)`);
+    refreshQuota(target);
+    if (view.email === target) loadFolder(target);
+  }finally{ tt.remove(); }
+}
+
+async function doUpload(files){
+  const email = view.email; if (!email) return;
+  const s = stateFor(email);
+  const parentId = s.path[s.path.length - 1].id;
+  let done = 0;
+  for (const file of files){
+    const tt = toast(`Uploading ${file.name} (${done + 1}/${files.length})…`, false, 600000);
+    try{ await uploadFile(email, file, {parentId: parentId === 'root' ? undefined : parentId}); done++; }
+    catch(e){ if (e.message !== 'no token') toast(`${file.name}: ${e.message}`, true); }
+    finally{ tt.remove(); }
+  }
+  if (done) toast(`Uploaded ${done} file${done > 1 ? 's' : ''}`);
+  loadFolder(email); refreshQuota(email);
+}
+
+async function doNewFolder(){
+  const email = view.email; const s = stateFor(email);
+  const name = await promptBox('new folder', 'folder name', 'Untitled folder');
+  if (!name) return;
+  try{
+    const t = needToken(email);
+    const parent = s.path[s.path.length - 1].id;
+    await fetchChecked(`${API}/files?fields=id`, t, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mimeType:FOLDER, parents:[parent]})});
+    toast(`Created ${name}`);
+    loadFolder(email);
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+}
+
+/* ---------- setup ---------- */
+async function openSetup(){
+  const origin = location.origin && location.origin !== 'null' ? location.origin : '(open this page from http://localhost or GitHub Pages; file:// will not work)';
+  const body = `
+    <p style="margin-top:0">One-time setup in Google Cloud Console, done under any one of your accounts:</p>
+    <ol>
+      <li>Create a project at <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a>.</li>
+      <li>Enable the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>.</li>
+      <li>Set up the OAuth consent screen as <b>External</b>, and add every Google account you will connect as a <b>test user</b>.</li>
+      <li>Under Credentials, create an <b>OAuth client ID</b> of type <b>Web application</b>.</li>
+      <li>Add this page's origin as an <b>Authorized JavaScript origin</b>: <code>${esc(origin)}</code></li>
+      <li>Copy the client ID and paste it below.</li>
+    </ol>
+    <label for="cidIn">oauth web client id</label>
+    <input type="text" id="cidIn" placeholder="1234567890-abc.apps.googleusercontent.com" value="${esc(clientId)}">`;
+  const v = await modal('setup', body, [{label:'cancel', value:null}, {label:'save', cls:'solid', value: s => s.querySelector('#cidIn').value.trim()}]);
+  if (v === null) return;
+  if (v && !/\.apps\.googleusercontent\.com$/.test(v)) toast('That does not look like a web client ID, but it was saved.', true);
+  clientId = v; ls.set('dd.clientId', v);
+  if (v) toast('Client ID saved');
+}
+
+/* ---------- events ---------- */
+$('#addBtn').onclick = () => connect();
+$('#setupBtn').onclick = openSetup;
+$('#themeBtn').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; ls.set('dd.theme', next);
+  renderOverview(); renderCards();
+};
+
+$('#cards').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const email = b.closest('.card').dataset.email;
+  if (b.dataset.act === 'browse'){ view = {email}; renderTabs(); renderBrowser(); loadFolder(email); $('#filesSec').scrollIntoView({behavior:'smooth'}); }
+  else if (b.dataset.act === 'reconnect') connect(email);
+  else if (b.dataset.act === 'remove') removeAccount(email);
+});
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  view = {email: b.dataset.email || null};
+  renderTabs(); renderBrowser();
+  if (view.email){ if (!stateFor(view.email).files.length) loadFolder(view.email); } else loadAll();
+});
+
+$('#browser').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'refreshAll') return loadAll();
+  if (b.id === 'moreBtn') return loadFolder(view.email, true);
+  if (b.id === 'uploadBtn') return $('#fileInput').click();
+  if (b.id === 'newFolderBtn') return doNewFolder();
+  if (b.id === 'recoBtn') return connect(view.email);
+  if (b.dataset.crumb !== undefined){
+    const s = stateFor(view.email);
+    if (b.dataset.crumb === 'clear'){ s.query = ''; }
+    else { const i = Number(b.dataset.crumb); if (i === s.path.length - 1) return; s.path = s.path.slice(0, i + 1); }
+    return loadFolder(view.email);
+  }
+  const tr = b.closest('tr[data-i]'); if (!tr) return;
+  const f = currentFiles[Number(tr.dataset.i)]; if (!f) return;
+  if (b.dataset.act === 'open-folder'){
+    const email = f._acc;
+    view = {email}; const s = stateFor(email);
+    if (s.query){ s.query = ''; s.path = [{id:'root', name:'My Drive'}]; }
+    s.path.push({id:f.id, name:f.name});
+    renderTabs(); loadFolder(email);
+  }else if (b.dataset.act === 'menu') fileMenu(f);
+});
+
+$('#browser').addEventListener('submit', e => {
+  if (e.target.id !== 'searchForm') return;
+  e.preventDefault();
+  const s = stateFor(view.email);
+  s.query = $('#searchIn').value.trim();
+  loadFolder(view.email);
+});
+
+$('#fileInput').addEventListener('change', e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (files.length) doUpload(files);
+});
+
+/* ---------- init ---------- */
+const savedTheme = ls.get('dd.theme', null);
+document.documentElement.dataset.theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+renderAll();
+accounts.forEach(a => refreshQuota(a.email));
+setInterval(renderCards, 60000);
+if (!clientId) setTimeout(openSetup, 400);
+})();
+</script>
+</body>
+</html>

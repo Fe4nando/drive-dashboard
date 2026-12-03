@@ -9,196 +9,192 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-/* Apple-style restyle: white gallery canvas, #f5f5f7 bands, 28px white cards,
-   pill controls, quiet ink type, blue only for links and the primary pill. */
+/* Layout "Option C": icon rail · file list for all accounts · storage panel.
+   Apple-style tokens: #f5f5f7 ground, white 28px panel, pill controls, blue only for primary actions and links. */
 :root{
-  --bg:#fff;--mist:#f5f5f7;--card:#fff;--frost:#fafafc;--hair:#d6d6d6;--ctl:#e6e6e8;
-  --ink:#1d1d1f;--slate:#707070;--steel:#86868b;--link:#0066cc;--blue:#0071e3;--warn:#b64400;
-  --display:"SF Pro Display",-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;
-  --text:"SF Pro Text",-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;
+  --bg:#f5f5f7;--panel:#fff;--card:#fff;--frost:#fafafc;--hair:#d6d6d6;--ctl:#e6e6e8;--sel:#dbe9fb;--selink:#003e80;
+  --ink:#1d1d1f;--slate:#707070;--steel:#86868b;--link:#0066cc;--blue:#0071e3;--warn:#b64400;--warnbg:#fff4ec;
+  --font:"SF Pro Text",-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#000;--mist:#161617;--card:#1d1d1f;--frost:#1d1d1f;--hair:#424245;--ctl:#2c2c2e;
-  --ink:#f5f5f7;--slate:#a1a1a6;--steel:#6e6e73;--link:#2997ff;--blue:#0071e3;--warn:#ff9f0a;
+  --bg:#000;--panel:#161617;--card:#1d1d1f;--frost:#1d1d1f;--hair:#38383a;--ctl:#2c2c2e;--sel:#0b2a4a;--selink:#9cc9ff;
+  --ink:#f5f5f7;--slate:#a1a1a6;--steel:#6e6e73;--link:#2997ff;--blue:#0071e3;--warn:#ff9f0a;--warnbg:#2a1d0c;
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font-family:var(--text);font-size:17px;line-height:1.47;letter-spacing:-.374px;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+body{font-family:var(--font);font-size:15px;line-height:1.45;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
-h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;letter-spacing:0}
-button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* pills */
-.btn{min-height:44px;min-width:44px;padding:0 18px;border:1px solid var(--steel);border-radius:9999px;background:transparent;cursor:pointer;font-size:14px;letter-spacing:-.224px;white-space:nowrap;transition:background .15s}
+.btn{min-height:40px;padding:0 16px;border:1px solid var(--steel);border-radius:9999px;background:transparent;cursor:pointer;font-size:14px;white-space:nowrap}
 .btn:hover{background:var(--ctl)}
 .btn.solid{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.solid:hover{background:#0077ed}
-.btn.ghost{border-color:transparent;color:var(--link)}
-.btn.ghost:hover{background:transparent;text-decoration:underline}
 .btn.warn{border-color:var(--warn);color:var(--warn)}
-.btn.warn:hover{background:transparent}
-.btn:disabled{opacity:.4;cursor:default}
-input[type=text],input[type=search]{min-height:44px;padding:0 20px;border:1px solid var(--steel);border-radius:980px;background:var(--card);width:100%;font-size:16px}
-input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.warn:hover{background:var(--warnbg)}
+.btn.ghost{border-color:transparent;color:var(--link)}
+.btn:disabled{opacity:.4;cursor:default;background:transparent}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{background:var(--ctl)}
+input[type=text],input[type=search]{min-height:44px;padding:0 18px;border:1px solid var(--steel);border-radius:980px;background:var(--card);width:100%;font-size:16px}
 
-/* nav */
-header.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
-header.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:12px;flex-wrap:wrap;padding-block:4px}
-.brand{font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:.228px}
-.nav-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#themeBtn{color:var(--ink);display:grid;place-items:center;padding:0}
-.nav-actions .btn{min-height:36px;font-size:12px;letter-spacing:-.12px;padding:0 14px}
+/* app frame */
+.app{display:flex;min-height:100vh}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0;position:sticky;top:0;height:100vh}
+.rail .new{width:52px;height:52px;border-radius:16px;border:0;background:var(--blue);display:grid;place-items:center;cursor:pointer;margin-bottom:12px}
+.rail .new:hover{background:#0077ed}
+.nav{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border:0;background:none;cursor:pointer;color:var(--ink);font-size:11px}
+.nav .pill{width:56px;height:32px;border-radius:9999px;display:grid;place-items:center}
+.nav:hover .pill{background:var(--ctl)}
+.nav.on{color:var(--selink)}.nav.on .pill{background:var(--sel)}
+.rail .spacer{flex:1}
 
-/* hero / overview */
-.band{background:var(--bg);padding:64px 0 52px;text-align:center}
-.band .label{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:.231px}
-.band .big{font-family:var(--display);font-size:clamp(44px,8vw,80px);line-height:1.05;font-weight:600;letter-spacing:-1.2px;margin:12px 0 32px}
-.band .big span{color:var(--steel)!important}
-.stack{display:flex;height:14px;border-radius:9999px;background:var(--ctl);overflow:hidden;max-width:720px;margin:0 auto;gap:2px}
-.stack span{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin-top:20px;font-size:14px;letter-spacing:-.224px;color:var(--slate)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
-.empty-band{font-size:17px;color:var(--slate);max-width:520px;margin:0 auto}
-
-/* sections */
-main.wrap{max-width:none;padding:0}
-section{background:var(--mist);padding:64px 0}
-section+section{background:var(--bg)}
-section>*{max-width:1080px;margin-left:auto;margin-right:auto;padding-left:22px;padding-right:22px}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px;gap:12px;flex-wrap:wrap}
-.sec-head h2{font-size:clamp(28px,4vw,40px);line-height:1.1}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.card{background:var(--card);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px}
-.who{display:flex;gap:14px;align-items:center}
-.who img,.who .ph{width:48px;height:48px;flex:none;border-radius:50%;background:var(--ctl);object-fit:cover}
-.who .ph{display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:20px}
-.who .nm{font-family:var(--display);font-size:21px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.who .em{font-size:14px;letter-spacing:-.224px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:8px;border-radius:9999px;background:var(--ctl);overflow:hidden}
-.bar span{display:block;height:100%;border-radius:9999px}
-.bar.full span{background:var(--warn)!important}
-.usage{font-size:14px;letter-spacing:-.224px;color:var(--slate);display:flex;justify-content:space-between;gap:8px}
-.flag{font-size:12px;font-weight:600;letter-spacing:-.12px;color:var(--warn)}
-.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
-.card .row .btn{padding:0 16px}
-.card .row .btn.ghost{padding:0 8px}
-.placeholder{background:var(--card);border-radius:28px;padding:28px;color:var(--slate)}
-
-/* files */
-.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
-.tab{min-height:40px;padding:0 16px;border:0;border-radius:9999px;background:none;cursor:pointer;white-space:nowrap;font-size:14px;letter-spacing:-.224px;color:var(--slate)}
-.tab:hover{color:var(--ink)}
-.tab.on{background:var(--ink);color:var(--bg)}
-#browser{margin-top:16px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0 16px}
-.seg{display:inline-flex;background:var(--ctl);border-radius:9999px;padding:3px}
-.seg button{min-height:38px;padding:0 16px;border:0;border-radius:9999px;background:none;cursor:pointer;font-size:14px;letter-spacing:-.224px;color:var(--slate);white-space:nowrap}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
-.bd{display:flex;flex-direction:column;gap:16px}
-.bd-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:15px}
-.bd-d{font-size:12px;margin-top:4px;white-space:normal}
-.bd-note{font-size:14px;color:var(--slate);background:var(--mist);border-radius:16px;padding:14px 16px;margin:20px 0}
-.bd-h{font-family:var(--display);font-size:17px;font-weight:600;margin:20px 0 10px}
-.bd-file{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:0 20px;border-bottom:1px solid var(--hair);color:var(--ink);font-size:15px}
-.bd-file:last-child{border-bottom:0}.bd-file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bd-file:hover{background:var(--ctl);text-decoration:none}
-.toolbar form{display:flex;gap:8px;flex:1 1 280px}
-.crumbs{font-size:14px;letter-spacing:-.224px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 0 12px;color:var(--steel)}
+.main{flex:1 1 600px;margin:12px 0;background:var(--panel);border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head h1{font-size:28px;letter-spacing:-.5px;flex:1 1 auto}
+.search{display:flex;align-items:center;gap:10px;flex:0 1 340px;height:44px;padding:0 6px 0 18px;border-radius:9999px;background:var(--bg);color:var(--slate)}
+.search input{flex:1;border:0;background:transparent;outline:none;font-size:15px;min-height:0;padding:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:9999px;border:1px solid var(--steel);background:transparent;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chip:hover{background:var(--ctl)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.chip .flag-dot{color:var(--warn);font-weight:600}
+.bar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-size:14px;color:var(--steel);flex:1}
 .crumbs button{background:none;border:0;cursor:pointer;color:var(--link);min-height:32px;padding:0 4px}
 .crumbs button:last-child{color:var(--ink);cursor:default}
-#browser table{background:var(--card);border-radius:28px;overflow:hidden;width:100%;border-collapse:collapse;border:1px solid var(--hair)}
-th{font-size:12px;font-weight:400;letter-spacing:-.12px;color:var(--slate);text-align:left;padding:14px 12px;border-bottom:1px solid var(--hair)}
-th:first-child,td:first-child{padding-left:24px}th:last-child,td:last-child{padding-right:16px}
-td{padding:4px 12px;border-bottom:1px solid var(--hair);vertical-align:middle;font-size:15px}
-tr:last-child td{border-bottom:0}
-tbody tr:hover{background:var(--frost)}
-td.nm{word-break:break-word}
-td.nm button{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);min-height:44px}
-td.nm button:hover{color:var(--link)}
-.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--slate);background:var(--ctl);border-radius:6px;padding:3px 7px;min-width:48px;text-align:center}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--sel);color:var(--selink);border-radius:20px;padding:8px 10px 8px 18px}
+.bulk strong{font-weight:600;margin-right:auto}
+.bulk .btn{border-color:transparent;background:var(--panel);color:var(--ink);min-height:36px}
+.bulk .btn:hover{background:var(--card)}
+.bulk .btn.danger{color:var(--warn)}
+
+/* file table */
+.files{width:100%;border-collapse:collapse}
+.files th{font-size:12px;font-weight:400;color:var(--slate);text-align:left;padding:0 10px 10px;border-bottom:1px solid var(--hair)}
+.files td{padding:0 10px;height:50px;border-bottom:1px solid var(--ctl);vertical-align:middle;font-size:14px}
+.files tr.sel td{background:var(--sel)}
+.files tbody tr:hover td{background:var(--frost)}.files tbody tr.sel:hover td{background:var(--sel)}
+.files .ck{width:44px;padding-right:0}
+.files .ck input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;margin:0}
+.files .ck label{display:grid;place-items:center;width:44px;height:44px;margin-left:-13px;cursor:pointer}
+.nm{display:flex;align-items:center;gap:12px}
+.nm button{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm button:hover{color:var(--link)}
+.tag{font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--slate);background:var(--ctl);border-radius:6px;padding:3px 6px;min-width:42px;text-align:center;flex:none}
 .tag.folder{background:var(--blue);color:#fff}
-.num{font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:-.224px;color:var(--slate);white-space:nowrap}
-.more{display:flex;justify-content:center;padding:24px 0}
-.status{background:var(--card);border-radius:28px;padding:28px;color:var(--slate);margin:0}
-#browser>.status{margin:0}
+.acc{display:flex;align-items:center;gap:8px;color:var(--slate);white-space:nowrap}
+.acc span:last-child{overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums;font-size:13px;color:var(--slate);white-space:nowrap}
+.status{padding:28px 4px;color:var(--slate)}
+.more{display:flex;justify-content:center;padding:8px 0}
+.foot-note{font-size:12px;color:var(--steel)}
 
-@media (max-width:700px){
-  thead{display:none}
-  #browser table,tbody,tr,td{display:block;width:100%}
-  tr{border-bottom:1px solid var(--hair);padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
-  tr:last-child{border-bottom:0}
-  td,td:first-child,td:last-child{border:0;padding:0}
-  td.t{grid-row:1/3}
-  td.nm{grid-column:2}
-  td.acts{grid-column:3;grid-row:1/3}
-  td.acc,td.sz,td.md{grid-column:2;font-size:12px}
-  td.acc:empty,td.sz:empty{display:none}
-  .band{padding:44px 0 40px}
-  section{padding:44px 0}
+/* storage panel */
+.side{flex:0 1 320px;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.side .k{font-size:13px;color:var(--slate)}
+.side .big{font-size:32px;font-weight:600;letter-spacing:-.8px;line-height:1.1}
+.side .big span{display:block;font-size:19px;color:var(--steel);letter-spacing:-.3px;font-weight:500}
+.stack{display:flex;height:10px;border-radius:9999px;background:var(--ctl);overflow:hidden;gap:2px}
+.stack span{display:block;height:100%}
+.accts{display:flex;flex-direction:column;gap:2px;margin:0 -10px}
+.acct{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:14px;border:0;background:none;cursor:pointer;text-align:left;width:100%}
+.acct:hover{background:var(--ctl)}
+.acct .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center}
+.acct .top>span:first-child{display:flex;align-items:center;gap:8px;overflow:hidden}
+.acct .top>span:first-child span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:4px;border-radius:9999px;background:var(--ctl);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:9999px}
+.acct .re{font-size:12px;color:var(--warn);font-weight:600}
+.tip{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tip strong{color:var(--warn);font-size:14px;font-weight:600}
+.tip p{margin:0;font-size:13px;color:var(--slate)}
+.tip .btn{align-self:flex-start;min-height:36px}
+.side .add{align-self:flex-start}
+
+@media (max-width:1100px){
+  .app{flex-wrap:wrap}
+  .main{flex:1 1 calc(100% - 96px);margin-right:12px}
+  .side{flex:1 1 100%;padding:12px 24px 40px 108px}
 }
-
-/* footer */
-footer{background:var(--mist);color:var(--slate);padding:20px 0 28px;font-size:12px;letter-spacing:-.12px;border-top:1px solid var(--hair)}
+@media (max-width:700px){
+  .app{flex-direction:column}
+  .app{width:100%;max-width:100vw}
+  .rail{position:static;height:auto;width:100%;flex-direction:row;padding:10px 12px;overflow-x:auto;gap:2px}
+  .main,.side{width:auto;max-width:calc(100vw - 16px)}
+  .rail .new{margin:0 6px 0 0;flex:none;width:48px;height:48px}
+  .rail>*{flex:none}
+  .files tr.sel{background:var(--sel);border-radius:12px}
+  .files tr.sel td,.files tbody tr:hover td{background:transparent}
+  .rail .spacer{flex:1 0 8px}
+  .nav{flex:none;width:64px}
+  .main{margin:0 8px;padding:20px 14px;border-radius:24px}
+  .side{padding:16px 18px 40px}
+  .files thead{display:none}
+  .files,.files tbody,.files tr,.files td{display:block;width:100%}
+  .files tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--ctl);padding:6px 0}
+  .files td{border:0;height:auto;padding:0 4px}
+  .files td.ck{grid-row:1/3}
+  .files td.c-acc,.files td.c-sz,.files td.c-md{grid-column:2;display:inline-block;width:auto;font-size:12px}
+  .files td.c-acts{grid-column:3;grid-row:1/3}
+  .files tr .meta{display:flex;gap:10px;grid-column:2}
+}
 
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal{background:var(--card);border-radius:28px;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:32px}
-.modal h3{font-size:24px;margin-bottom:16px;overflow-wrap:anywhere}
+.modal h3{font-size:22px;margin-bottom:14px;overflow-wrap:anywhere}
 .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;flex-wrap:wrap}
-.modal ol{padding-left:20px;margin:0 0 16px;font-size:15px}
+.modal ol{padding-left:20px;margin:0 0 16px}
 .modal li{margin-bottom:8px}
-.modal code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--mist);border-radius:6px;padding:2px 6px;word-break:break-all}
-.modal label{display:block;font-size:14px;color:var(--slate);margin:16px 0 8px}
-.menu-list{display:flex;flex-direction:column;background:var(--mist);border-radius:20px;overflow:hidden}
-.menu-list button{min-height:50px;text-align:left;padding:0 20px;background:none;border:0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:17px}
-.menu-list button:last-child{border-bottom:0}
-.menu-list button:hover{background:var(--ctl)}
-.menu-list button.danger{color:var(--warn)}
+.modal code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg);border-radius:6px;padding:2px 6px;word-break:break-all}
+.modal label.f{display:block;font-size:14px;color:var(--slate);margin:16px 0 8px}
+.menu-list{display:flex;flex-direction:column;background:var(--bg);border-radius:20px;overflow:hidden}
+.menu-list button,.menu-list a{min-height:52px;text-align:left;padding:8px 20px;background:none;border:0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.menu-list>:last-child{border-bottom:0}
+.menu-list button:hover,.menu-list a:hover{background:var(--ctl);text-decoration:none}
+.menu-list button:disabled{opacity:.45;cursor:default;background:none}
+.menu-list .danger{color:var(--warn)}
+.menu-list small{font-size:13px;color:var(--slate)}
+.bd{display:flex;flex-direction:column;gap:16px}
+.bd-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}
+.bd .bar{height:8px}
+.bd-d{font-size:12px;margin-top:4px;white-space:normal}
+.bd-note{font-size:14px;color:var(--slate);background:var(--bg);border-radius:16px;padding:14px 16px;margin:20px 0}
+.bd-h{font-size:17px;margin:20px 0 10px}
+.bd-file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* toasts */
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;width:max-content;max-width:calc(100vw - 32px)}
-.toast{background:rgba(29,29,31,.92);color:#f5f5f7;padding:12px 20px;border-radius:9999px;font-size:14px;letter-spacing:-.224px;word-break:break-word;backdrop-filter:blur(20px)}
-.toast.err{background:var(--warn);color:#fff}
+.toast{background:rgba(29,29,31,.94);color:#f5f5f7;padding:12px 20px;border-radius:9999px;font-size:14px;word-break:break-word}
+.toast.err{background:var(--warn);color:#fff;border-radius:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
-<header class="nav">
-  <div class="wrap">
-    <div class="brand">Drive Dashboard</div>
-    <div class="nav-actions">
-      <button class="btn solid" id="addBtn">Add Google account</button>
-      <button class="btn" id="setupBtn">Setup</button>
-      <button class="btn ghost" id="themeBtn" aria-label="Toggle light or dark mode"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-</header>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <button class="new" data-act="new" aria-label="New: upload files or create a folder" title="New">
+      <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div id="railNav" style="display:contents"></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" data-act="add" aria-label="Add Google account" title="Add Google account"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 17c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 6v6M13 9h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" data-act="setup" aria-label="Setup" title="Setup"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" data-act="theme" aria-label="Toggle light or dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
 
-<div class="band">
-  <div class="wrap" id="overview"></div>
+  <main class="main" id="main"></main>
+
+  <aside class="side" id="side" aria-label="Storage"></aside>
 </div>
 
-<main class="wrap">
-  <section>
-    <div class="sec-head"><h2>Accounts</h2><span class="num" id="accCount"></span></div>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <section id="filesSec">
-    <div class="sec-head"><h2>Files</h2></div>
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div id="browser"></div>
-  </section>
-</main>
-
-<footer><div class="wrap">drive dashboard · runs entirely in your browser · tokens stay in this tab's session storage · remove only disconnects an account, nothing in drive is deleted</div></footer>
-
 <div id="toasts" aria-live="polite"></div>
-<input type="file" id="fileInput" multiple class="sr">
+<input type="file" id="fileInput" multiple class="sr" aria-hidden="true" tabindex="-1">
 
 <script>
 (() => {
@@ -213,8 +209,20 @@ const GOOGLE_EXPORT = {
   'application/vnd.google-apps.presentation':{mime:'application/vnd.openxmlformats-officedocument.presentationml.presentation',ext:'pptx'},
   'application/vnd.google-apps.drawing':{mime:'image/png',ext:'png'}
 };
-const SHADES_L = ['#0071e3','#1d1d1f','#86868b','#a1c8f2','#515154','#d2d2d7','#003e80','#6e6e73'];
+const SHADES_L = ['#0071e3','#1d1d1f','#86868b','#5a8fc9','#515154','#a1c8f2','#003e80','#6e6e73'];
 const SHADES_D = ['#2997ff','#f5f5f7','#86868b','#a1c8f2','#d2d2d7','#515154','#64b5ff','#aeaeb2'];
+const ICON = {
+  files:'M2.5 4.5h5l1.5 2h6.5v8h-13z',
+  shared:'M6 4.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM1.5 15c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M12 5a2.3 2.3 0 010 4.5M13 11c2 .4 3 1.8 3 4',
+  recent:'M9 2.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM9 5v4l3 2',
+  trash:'M4 5h10l-1 10H5zM3 5h12M7 5V3h4v2'
+};
+const MODES = [
+  {id:'files', label:'Files', title:'All files'},
+  {id:'shared', label:'Shared', title:'Shared or viewed'},
+  {id:'recent', label:'Recent', title:'Recent'},
+  {id:'trash', label:'Trash', title:'Trash'}
+];
 
 /* ---------- storage ---------- */
 const ls = {
@@ -240,29 +248,31 @@ const fmtBytes = n => {
   while (n >= 1024 && i < u.length - 1){ n /= 1024; i++; }
   return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
 };
-const fmtDate = s => s ? new Date(s).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+const fmtDate = s => s ? new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year: new Date(s).getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}) : '';
+const short = e => String(e).split('@')[0];
 const isDark = () => document.documentElement.dataset.theme === 'dark';
-const shade = i => (isDark() ? SHADES_D : SHADES_L)[i % 8];
+const colorOf = email => { const i = accounts.findIndex(a => a.email === email); return (isDark() ? SHADES_D : SHADES_L)[(i < 0 ? 0 : i) % 8]; };
 const tokenFor = email => { const t = tokens[email]; return t && t.exp > Date.now() + 30000 ? t.token : null; };
+const svgPath = d => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 function toast(msg, err = false, ms = 4500){
   const el = document.createElement('div');
   el.className = 'toast' + (err ? ' err' : '');
   el.textContent = msg;
   $('#toasts').appendChild(el);
-  setTimeout(() => el.remove(), err ? 8000 : ms);
+  setTimeout(() => el.remove(), err ? 9000 : ms);
   return el;
 }
 
 /* ---------- modals ---------- */
-function modal(title, bodyHtml, buttons){
+function modal(title, bodyHtml, buttons, onOpen){
   return new Promise(resolve => {
     const scrim = document.createElement('div');
     scrim.className = 'scrim';
     scrim.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="mb">${bodyHtml}</div><div class="foot"></div></div>`;
     const foot = scrim.querySelector('.foot');
     const close = v => { scrim.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
-    (buttons || [{label:'close', value:null}]).forEach(b => {
+    (buttons || [{label:'Close', value:null}]).forEach(b => {
       const btn = document.createElement('button');
       btn.className = 'btn' + (b.cls ? ' ' + b.cls : '');
       btn.textContent = b.label;
@@ -271,21 +281,27 @@ function modal(title, bodyHtml, buttons){
     });
     const onKey = e => {
       if (e.key === 'Escape') close(null);
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); foot.lastChild.click(); }
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text'){ e.preventDefault(); foot.lastChild.click(); }
     };
     document.addEventListener('keydown', onKey);
     scrim.addEventListener('click', e => { if (e.target === scrim) close(null); });
     document.body.appendChild(scrim);
-    (scrim.querySelector('input') || foot.lastChild).focus();
-    scrim._close = close;
-    if (buttons && buttons._onOpen) buttons._onOpen(scrim, close);
+    (scrim.querySelector('input') || scrim.querySelector('.menu-list button:not(:disabled)') || foot.lastChild).focus();
+    if (onOpen) onOpen(scrim, close);
   });
 }
-const confirmBox = (title, text, okLabel = 'ok', danger = false) =>
-  modal(title, `<p>${esc(text)}</p>`, [{label:'cancel', value:false}, {label:okLabel, value:true, cls: danger ? 'warn' : 'solid'}]);
+// A list of choices; resolves to the chosen value or null.
+function choose(title, intro, items){
+  const body = `${intro ? `<p style="margin-top:0;color:var(--slate)">${intro}</p>` : ''}<div class="menu-list">${items.map((it, i) =>
+    `<button data-i="${i}" class="${it.cls || ''}" ${it.disabled ? 'disabled' : ''}><span>${esc(it.label)}</span>${it.note ? `<small>${esc(it.note)}</small>` : ''}</button>`).join('')}</div>`;
+  return modal(title, body, [{label:'Cancel', value:null}], (scrim, close) =>
+    scrim.querySelectorAll('.menu-list button').forEach(b => b.onclick = () => close(items[Number(b.dataset.i)].value)));
+}
+const confirmBox = (title, text, okLabel = 'OK', danger = false) =>
+  modal(title, `<p style="margin-top:0">${esc(text)}</p>`, [{label:'Cancel', value:false}, {label:okLabel, value:true, cls: danger ? 'warn' : 'solid'}]);
 const promptBox = (title, label, value = '') =>
-  modal(title, `<label for="pIn">${esc(label)}</label><input type="text" id="pIn" value="${esc(value)}">`,
-    [{label:'cancel', value:null}, {label:'save', cls:'solid', value: s => s.querySelector('#pIn').value.trim() || null}]);
+  modal(title, `<label class="f" for="pIn">${esc(label)}</label><input type="text" id="pIn" value="${esc(value)}">`,
+    [{label:'Cancel', value:null}, {label:'Save', cls:'solid', value: s => s.querySelector('#pIn').value.trim() || null}]);
 
 /* ---------- auth ---------- */
 function gisReady(){
@@ -297,24 +313,20 @@ function gisReady(){
     }, 100);
   });
 }
-
 async function requestToken(hint){
   if (!clientId){ await openSetup(); if (!clientId) return null; }
   await gisReady();
   return new Promise((resolve, reject) => {
     const client = google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: SCOPE,
+      client_id: clientId, scope: SCOPE,
       prompt: hint ? '' : 'select_account',
-      hint: hint || undefined,
-      login_hint: hint || undefined,
+      hint: hint || undefined, login_hint: hint || undefined,
       callback: r => r.error ? reject(new Error(r.error_description || r.error)) : resolve(r),
       error_callback: e => reject(new Error(e && e.message ? e.message : (e && e.type) || 'Sign-in was cancelled'))
     });
     client.requestAccessToken(hint ? {hint, login_hint: hint, prompt: ''} : {prompt: 'select_account'});
   });
 }
-
 async function connect(hint){
   try{
     const r = await requestToken(hint);
@@ -324,40 +336,33 @@ async function connect(hint){
     if (hint && hint !== email) toast(`Signed in as ${email} instead of ${hint}.`, true);
     tokens[email] = {token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000};
     saveTokens();
-    const acc = {
-      email,
-      name: about.user.displayName || email,
-      photo: about.user.photoLink || '',
-      usage: Number(about.storageQuota.usage || 0),
-      limit: about.storageQuota.limit ? Number(about.storageQuota.limit) : null
-    };
+    const acc = {email, name: about.user.displayName || email, photo: about.user.photoLink || '',
+      usage: Number(about.storageQuota.usage || 0), limit: about.storageQuota.limit ? Number(about.storageQuota.limit) : null};
     const i = accounts.findIndex(a => a.email === email);
     if (i >= 0) accounts[i] = acc; else accounts.push(acc);
     saveAccounts();
     toast(`${i >= 0 ? 'Reconnected' : 'Connected'} ${email}`);
-    renderAll();
+    reset(); renderAll(); load();
   }catch(e){ toast('Sign-in failed: ' + e.message, true); }
 }
-
 async function refreshQuota(email){
   const t = tokenFor(email); if (!t) return;
   try{
     const about = await (await fetchChecked(`${API}/about?fields=storageQuota`, t)).json();
     const a = accounts.find(x => x.email === email);
-    if (a){ a.usage = Number(about.storageQuota.usage || 0); a.limit = about.storageQuota.limit ? Number(about.storageQuota.limit) : null; saveAccounts(); renderOverview(); renderCards(); }
+    if (a){ a.usage = Number(about.storageQuota.usage || 0); a.limit = about.storageQuota.limit ? Number(about.storageQuota.limit) : null; saveAccounts(); renderSide(); }
   }catch{}
 }
-
 async function removeAccount(email){
-  const ok = await confirmBox('remove account', `Disconnect ${email} from this dashboard? Nothing in its Google Drive will be deleted.`, 'remove', true);
+  const ok = await confirmBox('Remove account', `Disconnect ${email} from this dashboard? Nothing in its Google Drive will be deleted.`, 'Remove', true);
   if (!ok) return;
   const t = tokens[email] && tokens[email].token;
   if (t && window.google && google.accounts) try{ google.accounts.oauth2.revoke(t, () => {}); }catch{}
   delete tokens[email]; saveTokens();
   accounts = accounts.filter(a => a.email !== email); saveAccounts();
-  if (view.email === email) view = {email:null};
+  if (view.email === email) view.email = null;
   toast(`Removed ${email}`);
-  renderAll();
+  reset(); renderAll(); load();
 }
 
 /* ---------- api ---------- */
@@ -373,30 +378,38 @@ async function fetchChecked(url, token, opts = {}){
 }
 function needToken(email){
   const t = tokenFor(email);
-  if (!t){ toast(`${email} needs to reconnect.`, true); renderCards(); throw new Error('no token'); }
+  if (!t){ toast(`${email} needs to reconnect.`, true); renderSide(); throw new Error('no token'); }
   return t;
 }
-const FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime,viewedByMeTime,webViewLink,parents,owners(displayName,emailAddress))';
+const FIELDS = 'nextPageToken,files(id,name,mimeType,size,quotaBytesUsed,modifiedTime,viewedByMeTime,webViewLink,parents,owners(displayName,emailAddress))';
+const qEsc = s => s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
-async function listFiles(email, {folderId, query, pageToken, recent, pageSize = 50}){
+// mode: files (owned by this account) · shared (owned by others, shared with or opened by this account) · recent · trash
+async function listFiles(email, {mode, folderId, query, pageToken, flat, pageSize = 50}){
   const t = needToken(email);
-  const q = ['trashed=false'];
-  const mine = ownerFilter === 'mine';
-  const atTop = !folderId || folderId === 'root';
-  // Mine: only files this account owns. Others: files owned by someone else that this account can see (shared with it, or opened before).
-  if (mine) q.push(`'me' in owners`);
-  else if (query || recent || atTop) q.push(`not 'me' in owners`);
-  if (query) q.push(`name contains '${query.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`);
-  else if (recent) q.push(`mimeType!='${FOLDER}'`);
-  else if (mine || !atTop) q.push(`'${folderId || 'root'}' in parents`);
-  const orderBy = mine
-    ? (recent || query ? 'modifiedTime desc' : 'folder,name')
-    : (atTop && !query && !recent ? 'folder,viewedByMeTime desc' : recent || query ? 'viewedByMeTime desc,modifiedTime desc' : 'folder,name');
+  const q = [], atTop = !folderId || folderId === 'root';
+  let orderBy;
+  if (mode === 'trash'){
+    q.push('trashed=true', `'me' in owners`);
+    orderBy = 'modifiedTime desc';
+  }else if (mode === 'recent'){
+    q.push('trashed=false', `mimeType!='${FOLDER}'`);
+    orderBy = 'viewedByMeTime desc,modifiedTime desc';
+  }else{
+    q.push('trashed=false');
+    const mine = mode === 'files';
+    if (mine) q.push(`'me' in owners`);
+    else if (query || flat || atTop) q.push(`not 'me' in owners`);
+    if (!query && flat) q.push(`mimeType!='${FOLDER}'`);
+    else if (!query && (mine || !atTop)) q.push(`'${folderId || 'root'}' in parents`);
+    orderBy = query || flat ? (mine ? 'modifiedTime desc' : 'viewedByMeTime desc,modifiedTime desc')
+      : (!mine && atTop ? 'folder,viewedByMeTime desc' : 'folder,name');
+  }
+  if (query) q.push(`name contains '${qEsc(query)}'`);
   const p = new URLSearchParams({q: q.join(' and '), fields: FIELDS, pageSize: String(pageSize), orderBy});
   if (pageToken) p.set('pageToken', pageToken);
   return (await fetchChecked(`${API}/files?${p}`, t)).json();
 }
-
 async function downloadBlob(email, f){
   const t = needToken(email);
   const ex = GOOGLE_EXPORT[f.mimeType];
@@ -405,14 +418,11 @@ async function downloadBlob(email, f){
     url = `${API}/files/${f.id}/export?mimeType=${encodeURIComponent(ex.mime)}`;
     if (!name.toLowerCase().endsWith('.' + ex.ext)) name += '.' + ex.ext;
   }else if (f.mimeType.startsWith('application/vnd.google-apps')){
-    throw new Error('This Google file type cannot be downloaded.');
-  }else{
-    url = `${API}/files/${f.id}?alt=media`;
-  }
+    throw new Error(`${f.name}: this Google file type can't be downloaded or copied.`);
+  }else url = `${API}/files/${f.id}?alt=media`;
   const blob = await (await fetchChecked(url, t)).blob();
   return {blob, name, exportMime: ex ? ex.mime : null};
 }
-
 async function uploadFile(email, file, {name, parentId, mimeType, sourceMime}){
   const t = needToken(email);
   const meta = {name: name || file.name};
@@ -431,81 +441,66 @@ async function uploadFile(email, file, {name, parentId, mimeType, sourceMime}){
     if (!r.ok) throw new Error('Upload failed (' + r.status + ')');
     return r.json();
   }catch(e){
-    if (/expired|401|403|404/.test(e.message) && !/no upload session/.test(e.message)) throw e;
-    // multipart fallback
+    if (!/no upload session/.test(e.message)) throw e;
     const boundary = 'dd' + Math.random().toString(36).slice(2);
     const body = new Blob([
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
       `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`, file, `\r\n--${boundary}--`
     ]);
-    const r = await fetchChecked(`${UPLOAD}?uploadType=multipart&fields=id,name`, t, {
-      method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body
-    });
-    return r.json();
+    return (await fetchChecked(`${UPLOAD}?uploadType=multipart&fields=id,name`, t, {method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body})).json();
   }
+}
+const patchFile = (f, body) => fetchChecked(`${API}/files/${f.id}?fields=id`, needToken(f._acc), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+async function copyToAccount(f, target){
+  const {blob, name, exportMime} = await downloadBlob(f._acc, f);
+  // Google Docs/Sheets/Slides: upload the exported Office file with the Google type so Drive converts it back.
+  await uploadFile(target, blob, exportMime && f.mimeType !== 'application/vnd.google-apps.drawing'
+    ? {name: f.name, mimeType: f.mimeType, sourceMime: exportMime}
+    : {name, sourceMime: blob.type || f.mimeType});
 }
 
 /* ---------- view state ---------- */
-let view = {email:null};   // null = all accounts
-let ownerFilter = ls.get('dd.owner', 'mine');   // 'mine' | 'others'
-const filterHtml = () => `<div class="seg" role="group" aria-label="Which files to show">
-  <button class="${ownerFilter === 'mine' ? 'on' : ''}" data-owner="mine" aria-pressed="${ownerFilter === 'mine'}">Owned by me</button>
-  <button class="${ownerFilter === 'others' ? 'on' : ''}" data-owner="others" aria-pressed="${ownerFilter === 'others'}">Shared or viewed</button></div>`;
-let browse = {};           // per-account state: {path:[{id,name}], query, files, next}
-let allState = {files:[], loading:false};
+let view = {mode: ls.get('dd.mode', 'files'), email: null};
+if (!MODES.some(m => m.id === view.mode)) view.mode = 'files';
+let cache = {};               // `${mode}|${email||'*'}` → {path, query, files, next, loading, loaded}
+let selected = new Map();     // `${acc}|${id}` → file
+const keyOf = f => f._acc + '|' + f.id;
+const viewKey = () => view.mode + '|' + (view.email || '*');
+function st(){
+  const k = viewKey();
+  if (!cache[k]) cache[k] = {path:[{id:'root', name: view.mode === 'shared' ? 'Shared or viewed' : 'My Drive'}], query:'', files:[], next:null, loading:false, loaded:false};
+  return cache[k];
+}
+function reset(){ cache = {}; selected.clear(); }
 
-function stateFor(email){
-  if (!browse[email]) browse[email] = {path:[{id:'root', name:'My Drive'}], query:'', files:[], next:null, loading:false};
-  return browse[email];
+/* ---------- loading ---------- */
+async function load(more = false){
+  const s = st(), k = viewKey();
+  if (!accounts.length){ renderMain(); return; }
+  s.loading = true; if (!more){ s.files = []; s.next = null; } renderMain();
+  try{
+    if (!view.email){
+      const live = accounts.filter(a => tokenFor(a.email));
+      const res = await Promise.all(live.map(async a => {
+        try{ return (await listFiles(a.email, {mode: view.mode, query: s.query, flat: true, pageSize: 30})).files.map(f => ({...f, _acc: a.email})); }
+        catch(e){ if (e.message !== 'no token') toast(`${a.email}: ${e.message}`, true); return []; }
+      }));
+      const time = f => new Date(view.mode === 'recent' || view.mode === 'shared' ? (f.viewedByMeTime || f.modifiedTime) : f.modifiedTime);
+      s.files = res.flat().sort((x, y) => time(y) - time(x));
+    }else if (tokenFor(view.email)){
+      const flat = view.mode === 'recent' || view.mode === 'trash';
+      const r = await listFiles(view.email, {mode: view.mode, folderId: flat ? null : s.path[s.path.length - 1].id, query: s.query, pageToken: more ? s.next : null});
+      s.files = s.files.concat(r.files.map(f => ({...f, _acc: view.email})));
+      s.next = r.nextPageToken || null;
+    }
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+  s.loading = false; s.loaded = true;
+  if (viewKey() === k) renderMain();
 }
 
 /* ---------- render ---------- */
-function renderOverview(){
-  const el = $('#overview');
-  if (!accounts.length){
-    el.innerHTML = `<div class="label">Combined storage</div><div class="big">No accounts yet.</div><div class="empty-band">open setup, paste your OAuth client ID, then add your first google account.</div>`;
-    return;
-  }
-  const used = accounts.reduce((s, a) => s + (a.usage || 0), 0);
-  const unlimited = accounts.some(a => !a.limit);
-  const limit = accounts.reduce((s, a) => s + (a.limit || 0), 0);
-  const denom = unlimited ? used || 1 : limit || 1;
-  el.innerHTML = `
-    <div class="label">Combined storage · ${accounts.length} account${accounts.length > 1 ? 's' : ''}</div>
-    <div class="big">${fmtBytes(used)} <span>of ${unlimited ? 'unlimited' : fmtBytes(limit)}</span></div>
-    <div class="stack" role="img" aria-label="Storage used by account">
-      ${accounts.map((a, i) => `<span title="${esc(a.email)}: ${fmtBytes(a.usage)}" style="width:${Math.max(0, (a.usage || 0) / denom * 100)}%;background:${shade(i)}"></span>`).join('')}
-    </div>
-    <div class="legend">${accounts.map((a, i) => `<span><i style="background:${shade(i)}"></i>${esc(a.email)} · ${fmtBytes(a.usage)}</span>`).join('')}</div>`;
-}
-
-function renderCards(){
-  $('#accCount').textContent = accounts.length ? accounts.length + ' connected' : '';
-  const el = $('#cards');
-  if (!accounts.length){ el.innerHTML = `<div class="placeholder" style="padding-left:22px">no accounts connected.</div>`; return; }
-  el.innerHTML = accounts.map((a, i) => {
-    const pct = a.limit ? Math.min(100, a.usage / a.limit * 100) : 0;
-    const live = !!tokenFor(a.email);
-    return `<div class="card" data-email="${esc(a.email)}">
-      <div class="who">${a.photo ? `<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">` : `<div class="ph">${esc((a.name || a.email)[0].toUpperCase())}</div>`}
-        <div><div class="nm">${esc(a.name)}</div><div class="em">${esc(a.email)}</div></div></div>
-      <div class="bar${pct > 90 ? ' full' : ''}"><span style="width:${pct}%;background:${pct > 90 ? '' : shade(i)}"></span></div>
-      <div class="usage"><span>${fmtBytes(a.usage)} used</span><span>${a.limit ? pct.toFixed(0) + '% of ' + fmtBytes(a.limit) : 'unlimited'}</span></div>
-      ${pct > 90 ? '<span class="flag">over 90% full</span>' : ''}
-      ${live ? '' : '<span class="flag">reconnect needed</span>'}
-      <div class="row">
-        <button class="btn" data-act="browse">Browse</button>
-        <button class="btn" data-act="storage">Storage</button>
-        <button class="btn${live ? '' : ' warn'}" data-act="reconnect">Reconnect</button>
-        <button class="btn ghost" data-act="remove">Remove</button>
-      </div></div>`;
-  }).join('');
-}
-
-function renderTabs(){
-  const t = $('#tabs');
-  t.innerHTML = `<button class="tab${view.email ? '' : ' on'}" role="tab" data-email="">All accounts</button>` +
-    accounts.map(a => `<button class="tab${view.email === a.email ? ' on' : ''}" role="tab" data-email="${esc(a.email)}">${esc(a.email)}</button>`).join('');
+function renderRail(){
+  $('#railNav').innerHTML = MODES.map(m => `<button class="nav${view.mode === m.id ? ' on' : ''}" data-mode="${m.id}" aria-current="${view.mode === m.id ? 'page' : 'false'}"><span class="pill">${svgPath(ICON[m.id])}</span>${m.label}</button>`).join('');
 }
 
 const typeTag = f => {
@@ -521,188 +516,275 @@ const typeTag = f => {
   return ['file',''];
 };
 
-function rowsHtml(files, showAcc){
-  if (!files.length) return '';
-  return files.map((f, idx) => {
-    const [tag, cls] = typeTag(f);
-    return `<tr data-i="${idx}">
-      <td class="t"><span class="tag ${cls}">${esc(tag)}</span></td>
-      <td class="nm"><button data-act="${f.mimeType === FOLDER ? 'open-folder' : 'menu'}">${esc(f.name)}</button></td>
-      <td class="acc num">${showAcc ? esc(f._acc) : ''}</td>
-      <td class="sz num">${f.size ? fmtBytes(f.size) : ''}</td>
-      <td class="md num">${fmtDate(f.modifiedTime)}</td>
-      <td class="acts"><button class="btn ghost" data-act="menu" aria-label="Actions for ${esc(f.name)}">⋯</button></td>
-    </tr>`;
-  }).join('');
-}
-const tableHtml = (files, showAcc) => `<table><thead><tr><th>type</th><th>name</th><th>${showAcc ? 'account' : ''}</th><th>size</th><th>modified</th><th><span class="sr">actions</span></th></tr></thead><tbody>${rowsHtml(files, showAcc)}</tbody></table>`;
-
-let currentFiles = [];
-function renderBrowser(){
-  const el = $('#browser');
-  if (!accounts.length){ el.innerHTML = `<div class="status">connect an account to see files.</div>`; return; }
-  if (!view.email){
-    currentFiles = allState.files;
-    el.innerHTML = `<div class="toolbar">${filterHtml()}<span class="num">${ownerFilter === 'mine' ? 'recently modified files you own, across all accounts' : 'files owned by others that your accounts can see'}</span><span style="flex:1"></span><button class="btn" id="refreshAll">Refresh</button></div>
-      ${allState.loading ? '<div class="status">loading…</div>' : allState.files.length ? tableHtml(allState.files, true) : '<div class="status">no files, or every account needs to reconnect.</div>'}`;
+function renderMain(){
+  const el = $('#main');
+  const mode = MODES.find(m => m.id === view.mode);
+  if (!accounts.length){
+    el.innerHTML = `<div class="head"><h1>Drive Dashboard</h1></div>
+      <div class="status">No accounts yet. Open <b>Setup</b> (the gear) to paste your OAuth client ID, then add your first Google account.</div>
+      <div><button class="btn solid" data-act="add">Add Google account</button> <button class="btn" data-act="setup">Setup</button></div>`;
     return;
   }
-  const s = stateFor(view.email);
-  currentFiles = s.files;
-  const live = !!tokenFor(view.email);
+  const s = st(), files = s.files;
+  const live = !view.email || !!tokenFor(view.email);
+  const canBrowse = view.email && !s.query && (view.mode === 'files' || view.mode === 'shared');
+  const selCount = selected.size;
+  const allOn = files.length > 0 && files.every(f => selected.has(keyOf(f)));
   el.innerHTML = `
-    <div class="toolbar">
-      ${filterHtml()}
-      <form id="searchForm"><input type="search" id="searchIn" placeholder="search by file name" value="${esc(s.query)}" aria-label="Search files"><button class="btn" type="submit">Search</button></form>
-      <button class="btn" id="newFolderBtn" ${live && !s.query && ownerFilter === 'mine' ? '' : 'disabled'}>New folder</button>
-      <button class="btn solid" id="uploadBtn" ${live && !s.query && ownerFilter === 'mine' ? '' : 'disabled'}>Upload</button>
+    <div class="head">
+      <h1>${esc(mode.title)}</h1>
+      <form class="search" id="searchForm" role="search">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="searchIn" placeholder="${view.email ? 'Search ' + esc(short(view.email)) : 'Search all accounts'}" value="${esc(s.query)}" aria-label="Search by file name">
+        ${s.query ? '<button type="button" class="icon-btn" data-act="clear-search" aria-label="Clear search" style="width:36px;height:36px">✕</button>' : ''}
+      </form>
     </div>
-    <div class="crumbs">${s.query
-      ? `<span>results for “${esc(s.query)}”</span> <button data-crumb="clear">clear search</button>`
-      : s.path.map((p, i) => i === 0 && ownerFilter === 'others' ? `<button data-crumb="0">Shared or viewed</button>` : `<button data-crumb="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div>
-    ${!live ? `<div class="status">this account needs to reconnect. <button class="btn warn" id="recoBtn">Reconnect</button></div>`
-      : s.loading && !s.files.length ? '<div class="status">loading…</div>'
-      : s.files.length ? tableHtml(s.files, false) : `<div class="status">${ownerFilter === 'mine' ? 'Nothing you own here.' : 'No files owned by others here.'}</div>`}
-    ${s.next ? `<div class="more"><button class="btn" id="moreBtn" ${s.loading ? 'disabled' : ''}>${s.loading ? 'loading…' : 'load more'}</button></div>` : ''}`;
+    <div class="chips" role="tablist" aria-label="Account">
+      <button class="chip${view.email ? '' : ' on'}" role="tab" aria-selected="${!view.email}" data-email="">All accounts</button>
+      ${accounts.map(a => `<button class="chip${view.email === a.email ? ' on' : ''}" role="tab" aria-selected="${view.email === a.email}" data-email="${esc(a.email)}"><span class="dot" style="background:${colorOf(a.email)}"></span>${esc(short(a.email))}${tokenFor(a.email) ? '' : '<span class="flag-dot" title="Needs reconnect">!</span>'}</button>`).join('')}
+    </div>
+    ${selCount ? bulkHtml(selCount) : `<div class="bar-row">
+      ${canBrowse ? `<nav class="crumbs" aria-label="Folder path">${s.path.map((p, i) => `<button data-crumb="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</nav>`
+        : `<span class="foot-note" style="flex:1">${view.email ? '' : view.mode === 'trash' ? 'Latest 30 trashed files per account' : 'Latest 30 per account. Pick an account to browse its folders.'}</span>`}
+      ${view.mode === 'files' && view.email && !s.query ? `<button class="btn" data-act="new-folder" ${live ? '' : 'disabled'}>New folder</button><button class="btn solid" data-act="upload" ${live ? '' : 'disabled'}>Upload</button>` : ''}
+      <button class="icon-btn" data-act="refresh" aria-label="Refresh" title="Refresh"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9a6 6 0 11-1.8-4.3M15 3v3.5h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>`}
+    ${!live ? `<div class="status">${esc(view.email)} needs to reconnect. <button class="btn warn" data-act="reconnect" data-email="${esc(view.email)}">Reconnect</button></div>`
+      : s.loading && !files.length ? '<div class="status">Loading…</div>'
+      : !files.length ? `<div class="status">${emptyText()}</div>`
+      : `<table class="files">
+        <thead><tr><th class="ck"><label title="Select all"><input type="checkbox" data-act="select-all" ${allOn ? 'checked' : ''} aria-label="Select all ${files.length} files"></label></th><th>Name</th><th>${view.email ? '' : 'Account'}</th><th>Size</th><th>${view.mode === 'recent' || view.mode === 'shared' ? 'Last opened' : 'Modified'}</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody>${files.map((f, i) => {
+          const [tag, cls] = typeTag(f), on = selected.has(keyOf(f));
+          const when = view.mode === 'recent' || view.mode === 'shared' ? (f.viewedByMeTime || f.modifiedTime) : f.modifiedTime;
+          return `<tr data-i="${i}" class="${on ? 'sel' : ''}">
+            <td class="ck"><label><input type="checkbox" data-act="select" ${on ? 'checked' : ''} aria-label="Select ${esc(f.name)}"></label></td>
+            <td><div class="nm"><span class="tag ${cls}">${esc(tag)}</span><button data-act="${f.mimeType === FOLDER && view.mode !== 'trash' ? 'open-folder' : 'menu'}">${esc(f.name)}</button></div></td>
+            <td class="c-acc">${view.email ? '' : `<span class="acc"><span class="dot" style="background:${colorOf(f._acc)}"></span><span>${esc(short(f._acc))}</span></span>`}</td>
+            <td class="c-sz num">${f.size ? fmtBytes(f.size) : ''}</td>
+            <td class="c-md num">${fmtDate(when)}</td>
+            <td class="c-acts"><button class="icon-btn" data-act="menu" aria-label="Actions for ${esc(f.name)}">⋯</button></td>
+          </tr>`;}).join('')}</tbody></table>`}
+    ${s.next ? `<div class="more"><button class="btn" data-act="more" ${s.loading ? 'disabled' : ''}>${s.loading ? 'Loading…' : 'Load more'}</button></div>` : ''}`;
 }
-
-function renderAll(){ renderOverview(); renderCards(); renderTabs(); renderBrowser(); if (!view.email) loadAll(); else if (!stateFor(view.email).files.length) loadFolder(view.email); }
-
-/* ---------- loaders ---------- */
-async function loadAll(){
-  const live = accounts.filter(a => tokenFor(a.email));
-  if (!live.length){ allState = {files:[], loading:false}; renderBrowser(); return; }
-  allState.loading = true; renderBrowser();
-  const results = await Promise.all(live.map(async a => {
-    try{ const r = await listFiles(a.email, {recent:true, pageSize:25}); return r.files.map(f => ({...f, _acc:a.email})); }
-    catch(e){ if (e.message !== 'no token') toast(`${a.email}: ${e.message}`, true); return []; }
-  }));
-  allState = {files: results.flat().sort((x, y) => { const k = f => new Date(ownerFilter === 'others' ? (f.viewedByMeTime || f.modifiedTime) : f.modifiedTime); return k(y) - k(x); }).slice(0, 60), loading:false};
-  if (!view.email) renderBrowser();
+function emptyText(){
+  const s = st();
+  if (s.query) return `Nothing matches “${esc(s.query)}”.`;
+  if (!s.loaded) return 'Loading…';
+  return {files:'Nothing you own here.', shared:'No files owned by others here.', recent:'No recently opened files.', trash:'Trash is empty.'}[view.mode];
 }
-
-async function loadFolder(email, more = false){
-  const s = stateFor(email);
-  if (!tokenFor(email)){ renderBrowser(); return; }
-  s.loading = true; if (!more){ s.files = []; s.next = null; } renderBrowser();
-  try{
-    const r = await listFiles(email, {folderId: s.path[s.path.length - 1].id, query: s.query, pageToken: more ? s.next : null});
-    s.files = s.files.concat(r.files.map(f => ({...f, _acc:email})));
-    s.next = r.nextPageToken || null;
-  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
-  s.loading = false;
-  if (view.email === email) renderBrowser();
+function bulkHtml(n){
+  const items = [...selected.values()];
+  const mineOnly = items.every(f => isOwned(f));
+  const hasFolders = items.some(f => f.mimeType === FOLDER);
+  if (view.mode === 'trash') return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected</strong>
+    <button class="btn" data-act="bulk-restore">Restore</button>
+    <button class="btn danger" data-act="bulk-purge">Delete forever</button>
+    <button class="btn" data-act="bulk-clear">Clear</button></div>`;
+  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${hasFolders ? ' · folders are skipped when copying' : ''}</strong>
+    <button class="btn" data-act="bulk-move" ${mineOnly ? '' : 'disabled title="You can only move files you own"'}>Move to account</button>
+    <button class="btn" data-act="bulk-copy">Copy to account</button>
+    <button class="btn" data-act="bulk-download">Download</button>
+    <button class="btn danger" data-act="bulk-trash" ${mineOnly ? '' : 'disabled title="You can only trash files you own"'}>Move to trash</button>
+    <button class="btn" data-act="bulk-clear">Clear</button></div>`;
 }
+const isOwned = f => view.mode === 'files' || view.mode === 'trash' || (f.owners || []).some(o => o.emailAddress === f._acc);
 
-function reloadCurrent(){ if (view.email) loadFolder(view.email); else loadAll(); }
+function renderSide(){
+  const el = $('#side');
+  if (!accounts.length){ el.innerHTML = `<div class="k">Storage</div><div class="big">0 B<span>no accounts yet</span></div>`; return; }
+  const used = accounts.reduce((s, a) => s + (a.usage || 0), 0);
+  const unlimited = accounts.some(a => !a.limit);
+  const limit = accounts.reduce((s, a) => s + (a.limit || 0), 0);
+  const denom = unlimited ? used || 1 : limit || 1;
+  const pct = a => a.limit ? Math.min(100, a.usage / a.limit * 100) : 0;
+  const full = accounts.filter(a => pct(a) > 90).sort((x, y) => pct(y) - pct(x))[0];
+  const roomiest = full && accounts.filter(a => a !== full && a.limit).sort((x, y) => (y.limit - y.usage) - (x.limit - x.usage))[0];
+  el.innerHTML = `
+    <div class="k">Storage · ${accounts.length} account${accounts.length > 1 ? 's' : ''}</div>
+    <div class="big">${fmtBytes(used)}<span>of ${unlimited ? 'unlimited' : fmtBytes(limit)} used</span></div>
+    <div class="stack" role="img" aria-label="Storage used by each account">${accounts.map(a => `<span title="${esc(a.email)}: ${fmtBytes(a.usage)}" style="width:${(a.usage || 0) / denom * 100}%;background:${colorOf(a.email)}"></span>`).join('')}</div>
+    <div class="accts">${accounts.map(a => { const p = pct(a), hot = p > 90; return `
+      <button class="acct" data-act="account" data-email="${esc(a.email)}" aria-label="${esc(a.email)}, ${p.toFixed(0)}% full. Account options">
+        <span class="top"><span><span class="dot" style="background:${colorOf(a.email)}"></span><span>${esc(short(a.email))}</span></span><span class="num" style="${hot ? 'color:var(--warn);font-weight:600' : ''}">${a.limit ? p.toFixed(0) + '%' : '—'}</span></span>
+        <span class="bar"><span style="width:${p}%;background:${hot ? 'var(--warn)' : colorOf(a.email)}"></span></span>
+        ${tokenFor(a.email) ? '' : '<span class="re">Reconnect needed</span>'}
+      </button>`; }).join('')}</div>
+    <button class="btn ghost add" data-act="add">+ Add Google account</button>
+    ${full ? `<div class="tip"><strong>${esc(short(full.email))} is ${pct(full).toFixed(0)}% full</strong>
+      <p>${roomiest ? `${esc(short(roomiest.email))} has ${fmtBytes(roomiest.limit - roomiest.usage)} free. Select files and use <b>Move to account</b>.` : 'Select files and move them to another account.'}</p>
+      <button class="btn solid" data-act="largest" data-email="${esc(full.email)}">Find large files</button></div>` : ''}`;
+}
+function renderAll(){ renderRail(); renderMain(); renderSide(); }
 
-/* ---------- file actions ---------- */
+/* ---------- single-file actions ---------- */
 async function fileMenu(f){
   const others = accounts.filter(a => a.email !== f._acc && tokenFor(a.email));
-  const isFolder = f.mimeType === FOLDER;
-  const items = [
-    ['open', 'open in google drive'],
-    ...(isFolder ? [] : [['download', 'download']]),
-    ['rename', 'rename'],
-    ...(isFolder ? [] : others.map(a => ['copy:' + a.email, 'copy to ' + a.email])),
-    ['trash', 'move to trash', 'danger']
-  ];
-  const body = `<p class="num" style="margin-top:0">${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}${f.owners && f.owners[0] && ownerFilter === 'others' ? ' · owned by ' + esc(f.owners[0].displayName || f.owners[0].emailAddress) : ''}</p>
-    <div class="menu-list">${items.map(([v, l, c]) => `<button data-v="${esc(v)}" class="${c || ''}">${esc(l)}</button>`).join('')}</div>`;
-  const btns = [{label:'close', value:null}];
-  btns._onOpen = (scrim, close) => scrim.querySelectorAll('.menu-list button').forEach(b => b.onclick = () => close(b.dataset.v));
-  const choice = await modal(f.name, body, btns);
+  const isFolder = f.mimeType === FOLDER, own = isOwned(f);
+  let items;
+  if (view.mode === 'trash') items = [
+    {label:'Restore', value:'restore'},
+    {label:'Delete forever', value:'purge', cls:'danger'}];
+  else items = [
+    {label:'Open in Google Drive', value:'open'},
+    ...(isFolder ? [] : [{label:'Download', value:'download'}]),
+    ...(own ? [{label:'Rename', value:'rename'}] : []),
+    ...(isFolder ? [] : [{label:'Copy to another account', value:'copy', disabled: !others.length}]),
+    ...(isFolder || !own ? [] : [{label:'Move to another account', value:'move', disabled: !others.length}]),
+    ...(own ? [{label:'Move to trash', value:'trash', cls:'danger'}] : [])];
+  const owner = f.owners && f.owners[0];
+  const intro = `${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}${owner && !own ? ' · owned by ' + esc(owner.displayName || owner.emailAddress) : ''}`;
+  const choice = await choose(f.name, intro, items);
   if (!choice) return;
   try{
-    if (choice === 'open') window.open(f.webViewLink || `https://drive.google.com/open?id=${f.id}`, '_blank', 'noopener');
-    else if (choice === 'download') await doDownload(f);
-    else if (choice === 'rename') await doRename(f);
-    else if (choice === 'trash') await doTrash(f);
-    else if (choice.startsWith('copy:')) await doCopy(f, choice.slice(5));
+    if (choice === 'open'){ const a = document.createElement('a'); a.href = f.webViewLink || `https://drive.google.com/open?id=${f.id}`; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
+    else if (choice === 'download') await runBulk('download', [f]);
+    else if (choice === 'rename'){
+      const name = await promptBox('Rename', 'New name', f.name);
+      if (!name || name === f.name) return;
+      await patchFile(f, {name}); toast(`Renamed to ${name}`); load();
+    }
+    else if (choice === 'copy' || choice === 'move') await transfer([f], choice === 'move');
+    else if (choice === 'trash') await trashFiles([f]);
+    else if (choice === 'restore') await runBulk('restore', [f]);
+    else if (choice === 'purge') await purgeFiles([f]);
   }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
 }
 
-async function doDownload(f){
-  const tt = toast(`Downloading ${f.name}…`);
-  const {blob, name} = await downloadBlob(f._acc, f);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  tt.remove(); toast(`Downloaded ${name}`);
+/* ---------- bulk actions ---------- */
+// Runs one step per file, in order, with a progress toast; returns {ok, failed}.
+async function runBulk(kind, files, target){
+  const label = {copy:'Copying', move:'Moving', trash:'Moving to trash', restore:'Restoring', purge:'Deleting', download:'Downloading'}[kind];
+  const tt = toast('', false, 3600000);
+  let ok = 0; const failed = [];
+  for (let i = 0; i < files.length; i++){
+    const f = files[i];
+    tt.textContent = `${label} ${i + 1} of ${files.length}: ${f.name}`;
+    try{
+      if (kind === 'copy' || kind === 'move'){
+        await copyToAccount(f, target);
+        if (kind === 'move') await patchFile(f, {trashed:true});   // only after the copy succeeded
+      }else if (kind === 'trash') await patchFile(f, {trashed:true});
+      else if (kind === 'restore') await patchFile(f, {trashed:false});
+      else if (kind === 'purge') await fetchChecked(`${API}/files/${f.id}`, needToken(f._acc), {method:'DELETE'});
+      else if (kind === 'download'){
+        const {blob, name} = await downloadBlob(f._acc, f);
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
+      ok++;
+    }catch(e){ if (e.message !== 'no token') failed.push(`${f.name}: ${e.message}`); else failed.push(`${f.name}: account needs to reconnect`); }
+  }
+  tt.remove();
+  const done = {copy:'Copied', move:'Moved', trash:'Moved to trash', restore:'Restored', purge:'Deleted forever', download:'Downloaded'}[kind];
+  if (ok) toast(`${done} ${ok} file${ok > 1 ? 's' : ''}${target ? ' to ' + target : ''}`);
+  if (failed.length) toast(`${failed.length} failed. ${failed.slice(0, 3).join(' · ')}${failed.length > 3 ? ' …' : ''}`, true);
+  return {ok, failed};
 }
-
-async function doRename(f){
-  const name = await promptBox('rename', 'new name', f.name);
-  if (!name || name === f.name) return;
-  const t = needToken(f._acc);
-  await fetchChecked(`${API}/files/${f.id}?fields=id,name`, t, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
-  toast(`Renamed to ${name}`);
-  reloadCurrent();
+async function transfer(files, move){
+  const skipped = files.filter(f => f.mimeType === FOLDER).length;
+  files = files.filter(f => f.mimeType !== FOLDER);
+  if (!files.length){ toast('Folders can’t be copied yet. Select the files inside them instead.', true); return; }
+  const sources = new Set(files.map(f => f._acc));
+  const total = files.reduce((s, f) => s + Number(f.size || f.quotaBytesUsed || 0), 0);
+  const targets = accounts.map(a => {
+    const free = a.limit ? a.limit - a.usage : Infinity;
+    const only = sources.size === 1 && sources.has(a.email);
+    return {label: a.email, value: a.email,
+      note: !tokenFor(a.email) ? 'needs reconnect' : only ? 'files are already here' : free === Infinity ? 'unlimited' : `${fmtBytes(free)} free${total > free ? ' · not enough' : ''}`,
+      disabled: !tokenFor(a.email) || only || total > free};
+  });
+  const target = await choose(`${move ? 'Move' : 'Copy'} ${files.length} file${files.length > 1 ? 's' : ''} to…`,
+    `About ${fmtBytes(total)}. Files go into the top of that account’s My Drive.${move ? ' Each original goes to its account’s trash only after its copy is uploaded.' : ''}${skipped ? ` ${skipped} folder${skipped > 1 ? 's' : ''} will be skipped.` : ''} Google Docs, Sheets and Slides are converted and stay as Google files.`,
+    targets);
+  if (!target) return;
+  const list = files.filter(f => f._acc !== target);
+  await runBulk(move ? 'move' : 'copy', list, target);
+  selected.clear();
+  [...new Set([target, ...list.map(f => f._acc)])].forEach(refreshQuota);
+  reset(); load();
 }
-
-async function doTrash(f){
-  const ok = await confirmBox('move to trash', `Move “${f.name}” to the trash in ${f._acc}? You can restore it from Google Drive's trash for 30 days.`, 'move to trash', true);
+async function trashFiles(files){
+  const ok = await confirmBox('Move to trash', files.length === 1 ? `Move “${files[0].name}” to the trash? You can restore it from Trash for 30 days.` : `Move ${files.length} items to the trash? You can restore them from Trash for 30 days.`, 'Move to trash', true);
   if (!ok) return;
-  const t = needToken(f._acc);
-  await fetchChecked(`${API}/files/${f.id}`, t, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({trashed:true})});
-  toast(`Moved ${f.name} to trash`);
-  reloadCurrent(); refreshQuota(f._acc);
+  await runBulk('trash', files);
+  selected.clear(); reset(); load();
+  [...new Set(files.map(f => f._acc))].forEach(refreshQuota);
+}
+async function purgeFiles(files){
+  const ok = await confirmBox('Delete forever', `Permanently delete ${files.length === 1 ? '“' + files[0].name + '”' : files.length + ' items'}? This can’t be undone.`, 'Delete forever', true);
+  if (!ok) return;
+  await runBulk('purge', files);
+  selected.clear(); reset(); load();
+  [...new Set(files.map(f => f._acc))].forEach(refreshQuota);
 }
 
-async function doCopy(f, target){
-  const tt = toast(`Copying ${f.name} to ${target}…`, false, 600000);
-  try{
-    const {blob, name, exportMime} = await downloadBlob(f._acc, f);
-    // Google files: upload the exported Office file with the Google mimeType so Drive converts it back.
-    await uploadFile(target, blob, exportMime && f.mimeType !== 'application/vnd.google-apps.drawing'
-      ? {name: f.name, mimeType: f.mimeType, sourceMime: exportMime}
-      : {name, sourceMime: blob.type || f.mimeType});
-    toast(`Copied ${f.name} to ${target} (My Drive)`);
-    refreshQuota(target);
-    if (view.email === target) loadFolder(target);
-  }finally{ tt.remove(); }
+/* ---------- new / upload ---------- */
+async function pickAccount(title){
+  if (view.email) return view.email;
+  const live = accounts.filter(a => tokenFor(a.email));
+  if (live.length === 1) return live[0].email;
+  return choose(title, 'Which account?', accounts.map(a => ({label:a.email, value:a.email, note: tokenFor(a.email) ? (a.limit ? fmtBytes(a.limit - a.usage) + ' free' : '') : 'needs reconnect', disabled: !tokenFor(a.email)})));
 }
-
+let uploadTarget = null;
+// The folder being browsed in this account's Files view, or its My Drive root.
+function currentFolder(email){
+  const s = cache['files|' + email];
+  const id = view.mode === 'files' && view.email === email && s ? s.path[s.path.length - 1].id : 'root';
+  return id.startsWith('__') ? 'root' : id;
+}
+async function startUpload(){
+  const email = await pickAccount('Upload files'); if (!email) return;
+  uploadTarget = {email, parentId: currentFolder(email)};
+  $('#fileInput').click();
+}
 async function doUpload(files){
-  const email = view.email; if (!email) return;
-  const s = stateFor(email);
-  const parentId = s.path[s.path.length - 1].id;
+  const {email, parentId} = uploadTarget || {}; if (!email) return;
   let done = 0;
   for (const file of files){
-    const tt = toast(`Uploading ${file.name} (${done + 1}/${files.length})…`, false, 600000);
+    const tt = toast(`Uploading ${file.name} (${done + 1} of ${files.length})…`, false, 3600000);
     try{ await uploadFile(email, file, {parentId: parentId === 'root' ? undefined : parentId}); done++; }
     catch(e){ if (e.message !== 'no token') toast(`${file.name}: ${e.message}`, true); }
     finally{ tt.remove(); }
   }
-  if (done) toast(`Uploaded ${done} file${done > 1 ? 's' : ''}`);
-  loadFolder(email); refreshQuota(email);
+  if (done) toast(`Uploaded ${done} file${done > 1 ? 's' : ''} to ${email}`);
+  refreshQuota(email); reset(); load();
 }
-
-async function doNewFolder(){
-  const email = view.email; const s = stateFor(email);
-  const name = await promptBox('new folder', 'folder name', 'Untitled folder');
+async function newFolder(){
+  const email = await pickAccount('New folder'); if (!email) return;
+  const name = await promptBox('New folder', 'Folder name', 'Untitled folder');
   if (!name) return;
+  const parent = currentFolder(email);
   try{
-    const t = needToken(email);
-    const parent = s.path[s.path.length - 1].id;
-    await fetchChecked(`${API}/files?fields=id`, t, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mimeType:FOLDER, parents:[parent]})});
-    toast(`Created ${name}`);
-    loadFolder(email);
+    await fetchChecked(`${API}/files?fields=id`, needToken(email), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mimeType:FOLDER, parents:[parent]})});
+    toast(`Created ${name}`); reset(); load();
   }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
 }
 
-/* ---------- storage breakdown ---------- */
+/* ---------- account menu & storage breakdown ---------- */
+async function accountMenu(email){
+  const live = !!tokenFor(email);
+  const c = await choose(email, '', [
+    {label:'Browse files', value:'browse'},
+    {label:'Storage details', value:'storage', disabled: !live, note: live ? '' : 'reconnect first'},
+    {label:'Reconnect', value:'reconnect'},
+    {label:'Remove from dashboard', value:'remove', cls:'danger'}]);
+  if (c === 'browse'){ view.email = email; if (view.mode === 'recent' || view.mode === 'trash') view.mode = 'files'; selected.clear(); renderAll(); if (!st().loaded) load(); }
+  else if (c === 'storage') storageDetails(email);
+  else if (c === 'reconnect') connect(email);
+  else if (c === 'remove') removeAccount(email);
+}
 // Hidden app data (e.g. Aternos backups) lives in each app's private appDataFolder, which no other app can list.
 // It still counts toward Drive usage, so it is estimated as: Drive usage − visible files you own − Drive trash.
 async function storageDetails(email){
   let t;
   try{ t = needToken(email); }catch{ return; }
-  const box = modal('Storage · ' + email, '<p class="num">Adding up every file you own in this account…</p>', [{label:'Close', value:null}]);
-  const scrim = [...document.querySelectorAll('.scrim')].pop();
+  let scrim;
+  modal('Storage · ' + email, '<p class="num">Adding up every file you own in this account…</p>', [{label:'Close', value:null}], s => { scrim = s; });
   const set = html => { const mb = scrim && scrim.querySelector('.mb'); if (mb) mb.innerHTML = html; };
   try{
-    const about = await (await fetchChecked(`${API}/about?fields=storageQuota`, t)).json();
-    const q = about.storageQuota;
+    const q = (await (await fetchChecked(`${API}/about?fields=storageQuota`, t)).json()).storageQuota;
     const total = Number(q.usage || 0), drive = Number(q.usageInDrive || 0), trash = Number(q.usageInDriveTrash || 0);
     let visible = 0, count = 0, pageToken = null;
     do{
@@ -713,26 +795,33 @@ async function storageDetails(email){
       pageToken = r.nextPageToken;
       set(`<p class="num">Adding up every file you own in this account… ${count.toLocaleString()} files so far</p>`);
     }while(pageToken);
-    const big = await (await fetchChecked(`${API}/files?${new URLSearchParams({q:"'me' in owners and trashed=false and mimeType!='application/vnd.google-apps.folder'", fields:'files(id,name,quotaBytesUsed,webViewLink)', orderBy:'quotaBytesUsed desc', pageSize:'8'})}`, t)).json();
-    const hidden = Math.max(0, drive - visible - trash);
-    const other = Math.max(0, total - drive);
+    const big = await (await fetchChecked(`${API}/files?${new URLSearchParams({q:`'me' in owners and trashed=false and mimeType!='${FOLDER}'`, fields:'files(id,name,quotaBytesUsed,webViewLink)', orderBy:'quotaBytesUsed desc', pageSize:'8'})}`, t)).json();
+    const hidden = Math.max(0, drive - visible - trash), other = Math.max(0, total - drive);
     const rows = [
-      ['Files you can see in Drive', visible, `${count.toLocaleString()} files`],
-      ['Hidden app data', hidden, 'backups and data saved by apps like Aternos (estimate)'],
-      ['Drive trash', trash, 'still counts until you empty the trash'],
-      ['Gmail and Google Photos', other, 'Google reports these together']
-    ];
+      ['Files you can see in Drive', visible, `${count.toLocaleString()} files`, 'var(--blue)'],
+      ['Hidden app data', hidden, 'backups and data saved by apps like Aternos (estimate)', 'var(--warn)'],
+      ['Drive trash', trash, 'still counts until you empty the trash', 'var(--blue)'],
+      ['Gmail and Google Photos', other, 'Google reports these together', 'var(--blue)']];
     const max = Math.max(1, ...rows.map(r => r[1]));
     set(`<p style="margin-top:0">${fmtBytes(total)} used${q.limit ? ' of ' + fmtBytes(q.limit) : ''}</p>
-      <div class="bd">${rows.map(([n, v, d]) => `<div class="bd-row"><div class="bd-top"><span>${esc(n)}</span><span class="num">${fmtBytes(v)}</span></div>
-        <div class="bar"><span style="width:${v / max * 100}%;background:${n === 'Hidden app data' && v > 0 ? 'var(--warn)' : 'var(--blue)'}"></span></div><div class="num bd-d">${esc(d)}</div></div>`).join('')}</div>
+      <div class="bd">${rows.map(([n, v, d, c]) => `<div><div class="bd-top"><span>${esc(n)}</span><span class="num">${fmtBytes(v)}</span></div>
+        <div class="bar"><span style="width:${v / max * 100}%;background:${c}"></span></div><div class="num bd-d">${esc(d)}</div></div>`).join('')}</div>
       ${hidden > 0 ? `<p class="bd-note">To see which apps hold hidden data, open <a href="https://drive.google.com/drive/settings" target="_blank" rel="noopener">Google Drive settings</a> as this account and choose <b>Manage apps</b>. Each app shows its size, and <b>Options → Delete hidden app data</b> removes it permanently.</p>` : ''}
-      ${big.files.length ? `<h4 class="bd-h">Largest files</h4><div class="menu-list">${big.files.map(f => `<a class="bd-file" href="${esc(f.webViewLink || 'https://drive.google.com/open?id=' + f.id)}" target="_blank" rel="noopener"><span>${esc(f.name)}</span><span class="num">${fmtBytes(f.quotaBytesUsed)}</span></a>`).join('')}</div>` : ''}
+      ${big.files.length ? `<h4 class="bd-h">Largest files</h4><div class="menu-list">${big.files.map(f => `<a class="bd-file" href="${esc(f.webViewLink || 'https://drive.google.com/open?id=' + f.id)}" target="_blank" rel="noopener"><span>${esc(f.name)}</span><small>${fmtBytes(f.quotaBytesUsed)}</small></a>`).join('')}</div>` : ''}
       <p class="num">Google can take up to 72 hours to update usage after big deletions.</p>`);
-  }catch(e){
-    if (e.message !== 'no token') set(`<p>${esc(e.message)}</p>`);
-  }
-  return box;
+  }catch(e){ if (e.message !== 'no token') set(`<p>${esc(e.message)}</p>`); }
+}
+// Lists one account's biggest files in the main view, so they can be selected and moved.
+async function showLargest(email){
+  if (!tokenFor(email)){ connect(email); return; }
+  view = {mode:'files', email}; selected.clear(); ls.set('dd.mode', 'files');
+  const s = st(); s.query = ''; s.loading = true; s.files = []; renderAll();
+  try{
+    const p = new URLSearchParams({q:`'me' in owners and trashed=false and mimeType!='${FOLDER}'`, fields: FIELDS, orderBy:'quotaBytesUsed desc', pageSize:'50'});
+    s.files = (await (await fetchChecked(`${API}/files?${p}`, needToken(email))).json()).files.map(f => ({...f, _acc: email}));
+    s.path = [{id:'root', name:'My Drive'}, {id:'__largest', name:'Largest files'}];
+  }catch(e){ if (e.message !== 'no token') toast(e.message, true); }
+  s.loading = false; s.loaded = true; renderMain();
 }
 
 /* ---------- setup ---------- */
@@ -748,9 +837,9 @@ async function openSetup(){
       <li>Add this page's origin as an <b>Authorized JavaScript origin</b>: <code>${esc(origin)}</code></li>
       <li>Copy the client ID and paste it below.</li>
     </ol>
-    <label for="cidIn">oauth web client id</label>
+    <label class="f" for="cidIn">OAuth web client ID</label>
     <input type="text" id="cidIn" placeholder="1234567890-abc.apps.googleusercontent.com" value="${esc(clientId)}">`;
-  const v = await modal('setup', body, [{label:'cancel', value:null}, {label:'save', cls:'solid', value: s => s.querySelector('#cidIn').value.trim()}]);
+  const v = await modal('Setup', body, [{label:'Cancel', value:null}, {label:'Save', cls:'solid', value: s => s.querySelector('#cidIn').value.trim()}]);
   if (v === null) return;
   if (v && !/\.apps\.googleusercontent\.com$/.test(v)) toast('That does not look like a web client ID, but it was saved.', true);
   clientId = v; ls.set('dd.clientId', v);
@@ -758,68 +847,75 @@ async function openSetup(){
 }
 
 /* ---------- events ---------- */
-$('#addBtn').onclick = () => connect();
-$('#setupBtn').onclick = openSetup;
-$('#themeBtn').onclick = () => {
-  const next = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next; ls.set('dd.theme', next);
-  renderOverview(); renderCards();
-};
-
-$('#cards').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const email = b.closest('.card').dataset.email;
-  if (b.dataset.act === 'browse'){ view = {email}; renderTabs(); renderBrowser(); loadFolder(email); $('#filesSec').scrollIntoView({behavior:'smooth'}); }
-  else if (b.dataset.act === 'storage') storageDetails(email);
-  else if (b.dataset.act === 'reconnect') connect(email);
-  else if (b.dataset.act === 'remove') removeAccount(email);
-});
-
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('.tab'); if (!b) return;
-  view = {email: b.dataset.email || null};
-  renderTabs(); renderBrowser();
-  if (view.email){ if (!stateFor(view.email).files.length) loadFolder(view.email); } else loadAll();
-});
-
-$('#browser').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.owner){
-    if (b.dataset.owner === ownerFilter) return;
-    ownerFilter = b.dataset.owner; ls.set('dd.owner', ownerFilter);
-    browse = {};   // reset folder paths and lists for every account
-    return reloadCurrent();
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button, input[type=checkbox]');
+  if (!b || b.closest('.scrim')) return;
+  const act = b.dataset.act;
+  if (b.dataset.mode){
+    if (b.dataset.mode === view.mode) return;
+    view.mode = b.dataset.mode; ls.set('dd.mode', view.mode); selected.clear();
+    renderAll(); if (!st().loaded) load(); return;
   }
-  if (b.id === 'refreshAll') return loadAll();
-  if (b.id === 'moreBtn') return loadFolder(view.email, true);
-  if (b.id === 'uploadBtn') return $('#fileInput').click();
-  if (b.id === 'newFolderBtn') return doNewFolder();
-  if (b.id === 'recoBtn') return connect(view.email);
+  if (b.classList.contains('chip')){
+    const email = b.dataset.email || null;
+    if (email === view.email) return;
+    view.email = email; selected.clear(); renderMain(); if (!st().loaded) load(); return;
+  }
   if (b.dataset.crumb !== undefined){
-    const s = stateFor(view.email);
-    if (b.dataset.crumb === 'clear'){ s.query = ''; }
-    else { const i = Number(b.dataset.crumb); if (i === s.path.length - 1) return; s.path = s.path.slice(0, i + 1); }
-    return loadFolder(view.email);
+    const s = st(), i = Number(b.dataset.crumb);
+    if (i === s.path.length - 1) return;
+    s.path = s.path.slice(0, i + 1); selected.clear(); load(); return;
   }
-  const tr = b.closest('tr[data-i]'); if (!tr) return;
-  const f = currentFiles[Number(tr.dataset.i)]; if (!f) return;
-  if (b.dataset.act === 'open-folder'){
-    const email = f._acc;
-    view = {email}; const s = stateFor(email);
-    if (s.query){ s.query = ''; s.path = [{id:'root', name:'My Drive'}]; }
-    s.path.push({id:f.id, name:f.name});
-    renderTabs(); loadFolder(email);
-  }else if (b.dataset.act === 'menu') fileMenu(f);
+  const tr = b.closest('tr[data-i]');
+  const f = tr ? st().files[Number(tr.dataset.i)] : null;
+  try{
+    switch (act){
+      case 'new': {
+        const c = await choose('New', '', [{label:'Upload files', value:'upload'}, {label:'New folder', value:'folder'}]);
+        if (c === 'upload') startUpload(); else if (c === 'folder') newFolder();
+        break; }
+      case 'upload': startUpload(); break;
+      case 'new-folder': newFolder(); break;
+      case 'add': connect(); break;
+      case 'setup': openSetup(); break;
+      case 'theme': {
+        const next = isDark() ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next; ls.set('dd.theme', next); renderAll(); break; }
+      case 'refresh': { const s = st(); if (s.path.some(p => p.id === '__largest')) showLargest(view.email); else load(); accounts.forEach(a => refreshQuota(a.email)); break; }
+      case 'more': load(true); break;
+      case 'clear-search': st().query = ''; load(); break;
+      case 'reconnect': connect(b.dataset.email); break;
+      case 'account': accountMenu(b.dataset.email); break;
+      case 'largest': showLargest(b.dataset.email); break;
+      case 'open-folder': {
+        if (!f) break;
+        const email = f._acc;
+        if (view.email !== email){ view.email = email; }
+        const s = st();
+        if (s.query || s.path.some(p => p.id === '__largest')){ s.query = ''; s.path = s.path.slice(0, 1); }
+        s.path.push({id:f.id, name:f.name}); selected.clear(); load();
+        break; }
+      case 'menu': if (f) fileMenu(f); break;
+      case 'select': if (f){ b.checked ? selected.set(keyOf(f), f) : selected.delete(keyOf(f)); renderMain(); } break;
+      case 'select-all': { const files = st().files; if (b.checked) files.forEach(x => selected.set(keyOf(x), x)); else files.forEach(x => selected.delete(keyOf(x))); renderMain(); break; }
+      case 'bulk-clear': selected.clear(); renderMain(); break;
+      case 'bulk-copy': await transfer([...selected.values()], false); break;
+      case 'bulk-move': await transfer([...selected.values()], true); break;
+      case 'bulk-download': {
+        const files = [...selected.values()].filter(x => x.mimeType !== FOLDER);
+        if (files.length > 1) toast('Your browser may ask to allow multiple downloads.');
+        await runBulk('download', files); break; }
+      case 'bulk-trash': await trashFiles([...selected.values()]); break;
+      case 'bulk-restore': await runBulk('restore', [...selected.values()]); selected.clear(); reset(); load(); break;
+      case 'bulk-purge': await purgeFiles([...selected.values()]); break;
+    }
+  }catch(err){ if (err.message !== 'no token') toast(err.message, true); }
 });
-
-$('#browser').addEventListener('submit', e => {
+document.addEventListener('submit', e => {
   if (e.target.id !== 'searchForm') return;
   e.preventDefault();
-  const s = stateFor(view.email);
-  s.query = $('#searchIn').value.trim();
-  loadFolder(view.email);
+  const s = st(); s.query = $('#searchIn').value.trim(); selected.clear(); load();
 });
-
 $('#fileInput').addEventListener('change', e => {
   const files = [...e.target.files]; e.target.value = '';
   if (files.length) doUpload(files);
@@ -829,8 +925,9 @@ $('#fileInput').addEventListener('change', e => {
 const savedTheme = ls.get('dd.theme', null);
 document.documentElement.dataset.theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 renderAll();
+load();
 accounts.forEach(a => refreshQuota(a.email));
-setInterval(renderCards, 60000);
+setInterval(renderSide, 60000);
 if (!clientId) setTimeout(openSetup, 400);
 })();
 </script>

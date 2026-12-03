@@ -76,7 +76,10 @@ input[type=text],input[type=search]{min-height:44px;padding:0 18px;border:1px so
 .bulk .btn.danger{color:var(--warn)}
 
 /* file table */
-.files{width:100%;border-collapse:collapse}
+.files{width:100%;border-collapse:collapse;table-layout:fixed}
+.files th:nth-child(1){width:44px}.files th:nth-child(3){width:200px}.files th:nth-child(4){width:90px}.files th:nth-child(5){width:110px}.files th:nth-child(6){width:56px}
+.files.one th:nth-child(3){width:0;padding:0}.files.one td.c-acc{padding:0}
+.files td{overflow:hidden}
 .files th{font-size:12px;font-weight:400;color:var(--slate);text-align:left;padding:0 10px 10px;border-bottom:1px solid var(--hair)}
 .files td{padding:0 10px;height:50px;border-bottom:1px solid var(--ctl);vertical-align:middle;font-size:14px}
 .files tr.sel td{background:var(--sel)}
@@ -118,7 +121,7 @@ input[type=text],input[type=search]{min-height:44px;padding:0 18px;border:1px so
 .tip .btn{align-self:flex-start;min-height:36px}
 .side .add{align-self:flex-start}
 
-@media (max-width:1100px){
+@media (max-width:1180px){
   .app{flex-wrap:wrap}
   .main{flex:1 1 calc(100% - 96px);margin-right:12px}
   .side{flex:1 1 100%;padding:12px 24px 40px 108px}
@@ -552,7 +555,7 @@ function renderMain(){
     ${!live ? `<div class="status">${esc(view.email)} needs to reconnect. <button class="btn warn" data-act="reconnect" data-email="${esc(view.email)}">Reconnect</button></div>`
       : s.loading && !files.length ? '<div class="status">Loading…</div>'
       : !files.length ? `<div class="status">${emptyText()}</div>`
-      : `<table class="files">
+      : `<table class="files${view.email ? ' one' : ''}">
         <thead><tr><th class="ck"><label title="Select all"><input type="checkbox" data-act="select-all" ${allOn ? 'checked' : ''} aria-label="Select all ${files.length} files"></label></th><th>Name</th><th>${view.email ? '' : 'Account'}</th><th>Size</th><th>${view.mode === 'recent' || view.mode === 'shared' ? 'Last opened' : 'Modified'}</th><th><span class="sr">Actions</span></th></tr></thead>
         <tbody>${files.map((f, i) => {
           const [tag, cls] = typeTag(f), on = selected.has(keyOf(f));

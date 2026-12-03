@@ -584,7 +584,7 @@ function bulkHtml(n){
     <button class="btn" data-act="bulk-restore">Restore</button>
     <button class="btn danger" data-act="bulk-purge">Delete forever</button>
     <button class="btn" data-act="bulk-clear">Clear</button></div>`;
-  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${hasFolders ? ' · folders are skipped when moving or copying' : ''}</strong>
+  return `<div class="bulk" role="toolbar" aria-label="Selected files"><strong>${n} selected${mineOnly ? '' : ' · some are owned by someone else, so only Copy and Download work'}${hasFolders ? ' · folders are skipped when moving or copying' : ''}</strong>
     <button class="btn" data-act="bulk-move" ${mineOnly ? '' : 'disabled title="You can only move files you own"'}>Move to account</button>
     <button class="btn" data-act="bulk-copy">Copy to account</button>
     <button class="btn" data-act="bulk-download">${n > 1 || hasFolders ? 'Download ZIP' : 'Download'}</button>

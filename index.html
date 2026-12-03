@@ -95,6 +95,9 @@ section>*{max-width:1080px;margin-left:auto;margin-right:auto;padding-left:22px;
 .tab.on{background:var(--ink);color:var(--bg)}
 #browser{margin-top:16px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0 16px}
+.seg{display:inline-flex;background:var(--ctl);border-radius:9999px;padding:3px}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:9999px;background:none;cursor:pointer;font-size:14px;letter-spacing:-.224px;color:var(--slate);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
 .toolbar form{display:flex;gap:8px;flex:1 1 280px}
 .crumbs{font-size:14px;letter-spacing:-.224px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 0 12px;color:var(--steel)}
 .crumbs button{background:none;border:0;cursor:pointer;color:var(--link);min-height:32px;padding:0 4px}
@@ -365,18 +368,23 @@ function needToken(email){
   if (!t){ toast(`${email} needs to reconnect.`, true); renderCards(); throw new Error('no token'); }
   return t;
 }
-const FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink,parents)';
+const FIELDS = 'nextPageToken,files(id,name,mimeType,size,modifiedTime,viewedByMeTime,webViewLink,parents,owners(displayName,emailAddress))';
 
 async function listFiles(email, {folderId, query, pageToken, recent, pageSize = 50}){
   const t = needToken(email);
   const q = ['trashed=false'];
+  const mine = ownerFilter === 'mine';
+  const atTop = !folderId || folderId === 'root';
+  // Mine: only files this account owns. Others: files owned by someone else that this account can see (shared with it, or opened before).
+  if (mine) q.push(`'me' in owners`);
+  else if (query || recent || atTop) q.push(`not 'me' in owners`);
   if (query) q.push(`name contains '${query.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`);
   else if (recent) q.push(`mimeType!='${FOLDER}'`);
-  else q.push(`'${folderId || 'root'}' in parents`);
-  const p = new URLSearchParams({
-    q: q.join(' and '), fields: FIELDS, pageSize: String(pageSize),
-    orderBy: recent || query ? 'modifiedTime desc' : 'folder,name'
-  });
+  else if (mine || !atTop) q.push(`'${folderId || 'root'}' in parents`);
+  const orderBy = mine
+    ? (recent || query ? 'modifiedTime desc' : 'folder,name')
+    : (atTop && !query && !recent ? 'folder,viewedByMeTime desc' : recent || query ? 'viewedByMeTime desc,modifiedTime desc' : 'folder,name');
+  const p = new URLSearchParams({q: q.join(' and '), fields: FIELDS, pageSize: String(pageSize), orderBy});
   if (pageToken) p.set('pageToken', pageToken);
   return (await fetchChecked(`${API}/files?${p}`, t)).json();
 }
@@ -431,6 +439,10 @@ async function uploadFile(email, file, {name, parentId, mimeType, sourceMime}){
 
 /* ---------- view state ---------- */
 let view = {email:null};   // null = all accounts
+let ownerFilter = ls.get('dd.owner', 'mine');   // 'mine' | 'others'
+const filterHtml = () => `<div class="seg" role="group" aria-label="Which files to show">
+  <button class="${ownerFilter === 'mine' ? 'on' : ''}" data-owner="mine" aria-pressed="${ownerFilter === 'mine'}">Owned by me</button>
+  <button class="${ownerFilter === 'others' ? 'on' : ''}" data-owner="others" aria-pressed="${ownerFilter === 'others'}">Shared or viewed</button></div>`;
 let browse = {};           // per-account state: {path:[{id,name}], query, files, next}
 let allState = {files:[], loading:false};
 
@@ -522,7 +534,7 @@ function renderBrowser(){
   if (!accounts.length){ el.innerHTML = `<div class="status">connect an account to see files.</div>`; return; }
   if (!view.email){
     currentFiles = allState.files;
-    el.innerHTML = `<div class="toolbar"><span class="num">recently modified across all connected accounts</span><span style="flex:1"></span><button class="btn" id="refreshAll">Refresh</button></div>
+    el.innerHTML = `<div class="toolbar">${filterHtml()}<span class="num">${ownerFilter === 'mine' ? 'recently modified files you own, across all accounts' : 'files owned by others that your accounts can see'}</span><span style="flex:1"></span><button class="btn" id="refreshAll">Refresh</button></div>
       ${allState.loading ? '<div class="status">loading…</div>' : allState.files.length ? tableHtml(allState.files, true) : '<div class="status">no files, or every account needs to reconnect.</div>'}`;
     return;
   }
@@ -531,16 +543,17 @@ function renderBrowser(){
   const live = !!tokenFor(view.email);
   el.innerHTML = `
     <div class="toolbar">
+      ${filterHtml()}
       <form id="searchForm"><input type="search" id="searchIn" placeholder="search by file name" value="${esc(s.query)}" aria-label="Search files"><button class="btn" type="submit">Search</button></form>
-      <button class="btn" id="newFolderBtn" ${live && !s.query ? '' : 'disabled'}>New folder</button>
-      <button class="btn solid" id="uploadBtn" ${live && !s.query ? '' : 'disabled'}>Upload</button>
+      <button class="btn" id="newFolderBtn" ${live && !s.query && ownerFilter === 'mine' ? '' : 'disabled'}>New folder</button>
+      <button class="btn solid" id="uploadBtn" ${live && !s.query && ownerFilter === 'mine' ? '' : 'disabled'}>Upload</button>
     </div>
     <div class="crumbs">${s.query
       ? `<span>results for “${esc(s.query)}”</span> <button data-crumb="clear">clear search</button>`
-      : s.path.map((p, i) => `<button data-crumb="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div>
+      : s.path.map((p, i) => i === 0 && ownerFilter === 'others' ? `<button data-crumb="0">Shared or viewed</button>` : `<button data-crumb="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div>
     ${!live ? `<div class="status">this account needs to reconnect. <button class="btn warn" id="recoBtn">Reconnect</button></div>`
       : s.loading && !s.files.length ? '<div class="status">loading…</div>'
-      : s.files.length ? tableHtml(s.files, false) : '<div class="status">this folder is empty.</div>'}
+      : s.files.length ? tableHtml(s.files, false) : `<div class="status">${ownerFilter === 'mine' ? 'Nothing you own here.' : 'No files owned by others here.'}</div>`}
     ${s.next ? `<div class="more"><button class="btn" id="moreBtn" ${s.loading ? 'disabled' : ''}>${s.loading ? 'loading…' : 'load more'}</button></div>` : ''}`;
 }
 
@@ -555,7 +568,7 @@ async function loadAll(){
     try{ const r = await listFiles(a.email, {recent:true, pageSize:25}); return r.files.map(f => ({...f, _acc:a.email})); }
     catch(e){ if (e.message !== 'no token') toast(`${a.email}: ${e.message}`, true); return []; }
   }));
-  allState = {files: results.flat().sort((x, y) => new Date(y.modifiedTime) - new Date(x.modifiedTime)).slice(0, 60), loading:false};
+  allState = {files: results.flat().sort((x, y) => { const k = f => new Date(ownerFilter === 'others' ? (f.viewedByMeTime || f.modifiedTime) : f.modifiedTime); return k(y) - k(x); }).slice(0, 60), loading:false};
   if (!view.email) renderBrowser();
 }
 
@@ -585,7 +598,7 @@ async function fileMenu(f){
     ...(isFolder ? [] : others.map(a => ['copy:' + a.email, 'copy to ' + a.email])),
     ['trash', 'move to trash', 'danger']
   ];
-  const body = `<p class="num" style="margin-top:0">${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}</p>
+  const body = `<p class="num" style="margin-top:0">${esc(f._acc)}${f.size ? ' · ' + fmtBytes(f.size) : ''}${f.owners && f.owners[0] && ownerFilter === 'others' ? ' · owned by ' + esc(f.owners[0].displayName || f.owners[0].emailAddress) : ''}</p>
     <div class="menu-list">${items.map(([v, l, c]) => `<button data-v="${esc(v)}" class="${c || ''}">${esc(l)}</button>`).join('')}</div>`;
   const btns = [{label:'close', value:null}];
   btns._onOpen = (scrim, close) => scrim.querySelectorAll('.menu-list button').forEach(b => b.onclick = () => close(b.dataset.v));
@@ -717,6 +730,12 @@ $('#tabs').addEventListener('click', e => {
 
 $('#browser').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.owner){
+    if (b.dataset.owner === ownerFilter) return;
+    ownerFilter = b.dataset.owner; ls.set('dd.owner', ownerFilter);
+    browse = {};   // reset folder paths and lists for every account
+    return reloadCurrent();
+  }
   if (b.id === 'refreshAll') return loadAll();
   if (b.id === 'moreBtn') return loadFolder(view.email, true);
   if (b.id === 'uploadBtn') return $('#fileInput').click();
